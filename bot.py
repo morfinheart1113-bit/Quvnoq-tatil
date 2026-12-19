@@ -1,28 +1,32 @@
 """
-Zakovat boti: maktab o'quvchilari uchun qishki ta'til intellektual o'yini.
-Python 3.10+, aiogram 3.x
+Zakovat: Telegram Mini App + bot (aiogram 3 + aiohttp).
+Bitta jarayonda ikkalasi ishlaydi: veb-ilova (index.html + /api) va Telegram bot.
 """
 import asyncio
 import csv
+import hashlib
+import hmac
 import io
+import json
 import logging
 import os
 import re
 import sqlite3
+import time
 import unicodedata
-from datetime import datetime, date
+from datetime import date, datetime
+from pathlib import Path
+from urllib.parse import parse_qsl
 from zoneinfo import ZoneInfo
 
+from aiohttp import web
 from dotenv import load_dotenv
-from aiogram import Bot, Dispatcher, F, Router
+from aiogram import Bot, Dispatcher, Router
 from aiogram.enums import ChatMemberStatus
-from aiogram.filters import Command, CommandObject, CommandStart, StateFilter
-from aiogram.fsm.context import FSMContext
-from aiogram.fsm.state import State, StatesGroup
-from aiogram.fsm.storage.memory import MemoryStorage
+from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import (
-    BufferedInputFile, CallbackQuery, InlineKeyboardButton,
-    InlineKeyboardMarkup, KeyboardButton, Message, ReplyKeyboardMarkup,
+    BufferedInputFile, InlineKeyboardButton, InlineKeyboardMarkup,
+    MenuButtonWebApp, Message, WebAppInfo,
 )
 
 load_dotenv()
@@ -31,21 +35,19 @@ load_dotenv()
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 CHANNEL = os.environ["CHANNEL"]                      # masalan: @kanal_nomi
 ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip()}
-START_DATE = date.fromisoformat(os.environ["START_DATE"])   # 1-kun sanasi: 2026-12-22
+START_DATE = date.fromisoformat(os.environ["START_DATE"])   # 1-kun sanasi
 CSV_PATH = os.getenv("CSV_PATH", "zakovat_savollar_10kun.csv")
 DB_PATH = os.getenv("DB_PATH", "zakovat.db")
+PORT = int(os.getenv("PORT", "8080"))
+WEBAPP_URL = os.getenv("WEBAPP_URL") or (
+    f"https://{os.environ['RAILWAY_PUBLIC_DOMAIN']}" if os.getenv("RAILWAY_PUBLIC_DOMAIN") else "")
 TZ = ZoneInfo("Asia/Tashkent")
 
 COIN_CORRECT = 1      # har bir to'g'ri javob
 COIN_STREAK = 2       # ketma-ket kunlar uchun kunlik bonus (2-kundan boshlab)
 COIN_REFERRAL = 5     # do'st taklif qilgani uchun
-PAGE_SIZE = 10
-
-BTN_PLAY = "🎯 Bugungi o'yin"
-BTN_TOP = "🏆 Reyting"
-BTN_ME = "📊 Mening hisobim"
-BTN_INVITE = "👥 Do'st taklif qilish"
-MENU_TEXTS = {BTN_PLAY, BTN_TOP, BTN_ME, BTN_INVITE}
+TOP_PAGE = 20
+INDEX_HTML = Path(__file__).with_name("index.html")
 
 logging.basicConfig(level=logging.INFO)
 router = Router()
@@ -85,7 +87,6 @@ def norm(s: str) -> str:
 
 
 def lev1(a: str, b: str) -> int:
-    """Tahrirlash masofasi (faqat 0, 1 yoki 2+ qaytaradi)."""
     if abs(len(a) - len(b)) > 1:
         return 2
     prev = list(range(len(b) + 1))
@@ -190,25 +191,13 @@ def leaderboard():
         GROUP BY u.user_id ORDER BY coins DESC, last ASC""").fetchall()
 
 
-# ----------------------------------------------------------- KLAVIATURALAR
-def menu_kb():
-    return ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text=BTN_PLAY)],
-                  [KeyboardButton(text=BTN_TOP), KeyboardButton(text=BTN_ME)],
-                  [KeyboardButton(text=BTN_INVITE)]],
-        resize_keyboard=True)
-
-
-def sub_kb():
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="📢 Kanalga obuna bo'lish",
-                              url=f"https://t.me/{CHANNEL.lstrip('@')}")],
-        [InlineKeyboardButton(text="✅ Obunani tekshirish", callback_data="check_sub")],
-    ])
-
-
-SUB_TEXT = ("Botdan foydalanish uchun avval kanalimizga obuna bo'ling, "
-            "so'ng «Obunani tekshirish» tugmasini bosing 👇")
+def streak_len(uid: int, day: int) -> int:
+    n = 0
+    while day >= 1 and db.execute(
+            "SELECT 1 FROM daily_done WHERE user_id=? AND day=?", (uid, day)).fetchone():
+        n += 1
+        day -= 1
+    return n
 
 
 async def is_subscribed(bot: Bot, uid: int) -> bool:
@@ -221,315 +210,275 @@ async def is_subscribed(bot: Bot, uid: int) -> bool:
         return False
 
 
-class Reg(StatesGroup):
-    name = State()
-    school = State()
-    grade = State()
+# ------------------------------------------------------------ O'YIN MANTIQI
+def pending_questions(uid: int, day: int):
+    qids = DAYS.get(day, [])
+    answered = {r["qid"] for r in db.execute(
+        "SELECT qid FROM answers WHERE user_id=? AND day=?", (uid, day))}
+    return [q for q in qids if q not in answered], len(answered)
 
 
-async def require_access(message: Message) -> bool:
-    uid = message.from_user.id
-    if not await is_subscribed(message.bot, uid):
-        await message.answer(SUB_TEXT, reply_markup=sub_kb())
-        return False
+def process_answer(uid: int, qid: int, text: str) -> dict:
+    day = today_day()
+    if not (1 <= day <= TOTAL_DAYS) or qid not in QUESTIONS:
+        return {"ok": False, "error": "stale"}
+    pending, _ = pending_questions(uid, day)
+    if not pending or pending[0] != qid or QUESTIONS[qid]["day"] != day:
+        return {"ok": False, "error": "stale"}
+    q = QUESTIONS[qid]
+    ok = is_correct(text, q["key"])
+    cur = db.execute(
+        "INSERT OR IGNORE INTO answers(user_id, qid, day, correct, answer, ts) VALUES(?,?,?,?,?,?)",
+        (uid, qid, day, int(ok), text[:300], now_iso()))
+    db.commit()
+    if cur.rowcount == 0:
+        return {"ok": False, "error": "stale"}
+    gained = 0
+    if ok:
+        add_coins(uid, COIN_CORRECT, "correct", day)
+        gained = COIN_CORRECT
+    res = {"ok": True, "correct": ok, "gained": gained,
+           "right_answer": q["answer"], "note": q["note"], "day_complete": False}
+    done = db.execute("SELECT COUNT(*), COALESCE(SUM(correct),0) FROM answers "
+                      "WHERE user_id=? AND day=?", (uid, day)).fetchone()
+    if done[0] >= len(DAYS[day]):
+        db.execute("INSERT OR IGNORE INTO daily_done(user_id, day) VALUES(?,?)", (uid, day))
+        db.commit()
+        bonus = 0
+        if db.execute("SELECT 1 FROM daily_done WHERE user_id=? AND day=?",
+                      (uid, day - 1)).fetchone():
+            add_coins(uid, COIN_STREAK, "streak", day)
+            bonus = COIN_STREAK
+        res["day_complete"] = True
+        res["summary"] = {"day": day, "correct": int(done[1]), "total": len(DAYS[day]),
+                          "streak_bonus": bonus, "streak": streak_len(uid, day),
+                          "coins": total_coins(uid)}
+    return res
+
+
+def build_state(uid: int, tu: dict) -> dict:
+    u = get_user(uid)
+    day = today_day()
+    in_game = 1 <= day <= TOTAL_DAYS
+    rows = leaderboard()
+    rank = next((i for i, r in enumerate(rows, 1) if r["user_id"] == uid), None)
+    t_total = len(DAYS[day]) if in_game else 0
+    t_ans = 0
+    done_today = False
+    if in_game:
+        t_ans = db.execute("SELECT COUNT(*) FROM answers WHERE user_id=? AND day=?",
+                           (uid, day)).fetchone()[0]
+        done_today = bool(db.execute("SELECT 1 FROM daily_done WHERE user_id=? AND day=?",
+                                     (uid, day)).fetchone())
+    if in_game:
+        streak = streak_len(uid, day if done_today else day - 1)
+    elif day > TOTAL_DAYS:
+        streak = streak_len(uid, TOTAL_DAYS)
+    else:
+        streak = 0
+    invited = db.execute("SELECT COUNT(*) FROM referrals WHERE inviter_id=?", (uid,)).fetchone()[0]
+    return {
+        "ok": True, "uid": uid, "bot_username": BOT_USERNAME, "channel": CHANNEL.lstrip("@"),
+        "registered": bool(u and u["registered"]),
+        "name": (u["full_name"] if u and u["full_name"] else tu.get("first_name", "")),
+        "school": u["school"] if u else None, "grade": u["grade"] if u else None,
+        "coins": total_coins(uid), "rank": rank, "participants": len(rows),
+        "day": day, "total_days": TOTAL_DAYS, "started": day >= 1, "finished": day > TOTAL_DAYS,
+        "start_date": START_DATE.strftime("%d.%m.%Y"),
+        "today_total": t_total, "today_answered": t_ans, "done_today": done_today,
+        "streak": streak, "invited": invited,
+        "coin_correct": COIN_CORRECT, "coin_streak": COIN_STREAK, "coin_referral": COIN_REFERRAL,
+    }
+
+
+# --------------------------------------------------------------- AUTORIZATSIYA
+def verify_init_data(init_data: str):
+    """Telegram Mini App initData imzosini tekshiradi."""
+    try:
+        pairs = dict(parse_qsl(init_data, keep_blank_values=True))
+        recv_hash = pairs.pop("hash")
+        check = "\n".join(f"{k}={v}" for k, v in sorted(pairs.items()))
+        secret = hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest()
+        calc = hmac.new(secret, check.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(calc, recv_hash):
+            return None
+        if time.time() - int(pairs.get("auth_date", "0")) > 3 * 86400:
+            return None
+        return {"user": json.loads(pairs["user"]), "start_param": pairs.get("start_param") or ""}
+    except Exception:
+        return None
+
+
+async def read_ctx(request: web.Request):
+    try:
+        body = await request.json()
+    except Exception:
+        raise web.HTTPBadRequest()
+    auth = verify_init_data(str(body.get("initData", "")))
+    if not auth:
+        raise web.HTTPUnauthorized(text='{"error":"auth"}', content_type="application/json")
+    tu = auth["user"]
+    uid = int(tu["id"])
+    ref = None
+    sp = auth["start_param"]
+    if sp.startswith("ref_"):
+        try:
+            ref = int(sp[4:])
+        except ValueError:
+            ref = None
+    ensure_user(uid, tu.get("username"), ref)
+    return body, uid, tu
+
+
+async def access_error(request: web.Request, uid: int):
+    if not await is_subscribed(request.app["bot"], uid):
+        return {"ok": False, "error": "not_subscribed"}
     u = get_user(uid)
     if not u or not u["registered"]:
-        await message.answer("Avval ro'yxatdan o'ting: /start ni bosing.")
-        return False
-    return True
+        return {"ok": False, "error": "not_registered"}
+    return None
 
 
-# -------------------------------------------------------- START / RO'YXAT
-async def after_sub(bot: Bot, chat_id: int, uid: int, state: FSMContext):
+# ------------------------------------------------------------------- API
+async def handle_index(request: web.Request):
+    return web.FileResponse(INDEX_HTML, headers={"Cache-Control": "no-cache"})
+
+
+async def handle_health(request: web.Request):
+    return web.Response(text="ok")
+
+
+async def api_me(request: web.Request):
+    body, uid, tu = await read_ctx(request)
+    state = build_state(uid, tu)
+    state["subscribed"] = await is_subscribed(request.app["bot"], uid)
+    return web.json_response(state)
+
+
+async def api_register(request: web.Request):
+    body, uid, tu = await read_ctx(request)
+    if not await is_subscribed(request.app["bot"], uid):
+        return web.json_response({"ok": False, "error": "not_subscribed"})
+    name = re.sub(r"\s+", " ", str(body.get("name", "")).strip())
+    school = str(body.get("school", "")).strip()
+    grade = str(body.get("grade", "")).strip().upper()
+    if len(name.split()) < 2 or len(name) > 60:
+        return web.json_response({"ok": False, "error": "bad_name",
+                                  "message": "Ism va familiyani to'liq yozing (masalan: Aliyev Vali)."})
+    if not school.isdigit() or not (1 <= int(school) <= 999):
+        return web.json_response({"ok": False, "error": "bad_school",
+                                  "message": "Maktab raqamini faqat raqamda yozing (masalan: 36)."})
+    if not (1 <= len(grade) <= 8):
+        return web.json_response({"ok": False, "error": "bad_grade",
+                                  "message": "Sinfni qisqa yozing (masalan: 9-A)."})
     u = get_user(uid)
-    if u and u["registered"]:
-        await bot.send_message(chat_id, "Asosiy menyu 👇", reply_markup=menu_kb())
-        return
-    await state.set_state(Reg.name)
-    await bot.send_message(
-        chat_id, "Xush kelibsiz! Ro'yxatdan o'tamiz.\n\nIsm va familiyangizni yozing "
-                 "(masalan: Aliyev Vali):")
+    first_time = not u["registered"]
+    db.execute("UPDATE users SET full_name=?, school=?, grade=?, username=?, registered=1 "
+               "WHERE user_id=?", (name, int(school), grade, tu.get("username"), uid))
+    db.commit()
+    inviter = u["referrer_id"]
+    if first_time and inviter and not db.execute(
+            "SELECT 1 FROM referrals WHERE invitee_id=?", (uid,)).fetchone():
+        db.execute("INSERT INTO referrals(invitee_id, inviter_id) VALUES(?,?)", (uid, inviter))
+        db.commit()
+        add_coins(inviter, COIN_REFERRAL, "referral")
+        try:
+            await request.app["bot"].send_message(
+                inviter, f"🎉 Do'stingiz {name} qo'shildi! Sizga +{COIN_REFERRAL} 🪙 berildi.")
+        except Exception:
+            pass
+    return web.json_response({"ok": True})
+
+
+async def api_question(request: web.Request):
+    body, uid, tu = await read_ctx(request)
+    err = await access_error(request, uid)
+    if err:
+        return web.json_response(err)
+    day = today_day()
+    if day < 1:
+        return web.json_response({"ok": False, "error": "not_started"})
+    if day > TOTAL_DAYS:
+        return web.json_response({"ok": False, "error": "finished"})
+    pending, n_answered = pending_questions(uid, day)
+    if not pending:
+        return web.json_response({"ok": True, "done": True})
+    qid = pending[0]
+    return web.json_response({"ok": True, "qid": qid, "idx": n_answered + 1,
+                              "total": len(DAYS[day]), "day": day,
+                              "text": QUESTIONS[qid]["text"]})
+
+
+async def api_answer(request: web.Request):
+    body, uid, tu = await read_ctx(request)
+    err = await access_error(request, uid)
+    if err:
+        return web.json_response(err)
+    try:
+        qid = int(body.get("qid"))
+    except (TypeError, ValueError):
+        return web.json_response({"ok": False, "error": "stale"})
+    return web.json_response(process_answer(uid, qid, str(body.get("answer", ""))))
+
+
+async def api_top(request: web.Request):
+    body, uid, tu = await read_ctx(request)
+    err = await access_error(request, uid)
+    if err:
+        return web.json_response(err)
+    try:
+        off = max(0, int(body.get("offset", 0)))
+    except (TypeError, ValueError):
+        off = 0
+    rows = leaderboard()
+    out = [{"rank": i, "name": r["full_name"], "school": r["school"], "grade": r["grade"],
+            "coins": r["coins"], "me": r["user_id"] == uid}
+           for i, r in enumerate(rows[off:off + TOP_PAGE], start=off + 1)]
+    me = next(({"rank": i, "coins": r["coins"]} for i, r in enumerate(rows, 1)
+               if r["user_id"] == uid), None)
+    return web.json_response({"ok": True, "rows": out, "total": len(rows), "me": me,
+                              "has_more": off + TOP_PAGE < len(rows)})
+
+
+def build_web_app(bot) -> web.Application:
+    app = web.Application()
+    app["bot"] = bot
+    app.router.add_get("/", handle_index)
+    app.router.add_get("/health", handle_health)
+    app.router.add_post("/api/me", api_me)
+    app.router.add_post("/api/register", api_register)
+    app.router.add_post("/api/question", api_question)
+    app.router.add_post("/api/answer", api_answer)
+    app.router.add_post("/api/top", api_top)
+    return app
+
+
+# ------------------------------------------------------------------- BOT
+def open_kb():
+    if not WEBAPP_URL:
+        return None
+    return InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text="🎮 O'yinni ochish", web_app=WebAppInfo(url=WEBAPP_URL))]])
 
 
 @router.message(CommandStart())
-async def cmd_start(message: Message, command: CommandObject, state: FSMContext):
-    await state.clear()
-    uid = message.from_user.id
+async def cmd_start(message: Message, command: CommandObject):
     ref = None
     if command.args and command.args.startswith("ref_"):
         try:
             ref = int(command.args[4:])
         except ValueError:
             ref = None
-    ensure_user(uid, message.from_user.username, ref)
-    if not await is_subscribed(message.bot, uid):
-        await message.answer(SUB_TEXT, reply_markup=sub_kb())
-        return
-    await after_sub(message.bot, message.chat.id, uid, state)
-
-
-@router.callback_query(F.data == "check_sub")
-async def cb_check_sub(cb: CallbackQuery, state: FSMContext):
-    uid = cb.from_user.id
-    if not await is_subscribed(cb.bot, uid):
-        await cb.answer("Siz hali kanalga obuna bo'lmagansiz ❗", show_alert=True)
-        return
-    ensure_user(uid, cb.from_user.username)
-    await cb.answer("Obuna tasdiqlandi ✅")
-    try:
-        await cb.message.delete()
-    except Exception:
-        pass
-    await after_sub(cb.bot, cb.message.chat.id, uid, state)
-
-
-@router.message(Reg.name, F.text)
-async def reg_name(message: Message, state: FSMContext):
-    t = message.text.strip()
-    if len(t.split()) < 2 or len(t) > 60:
-        await message.answer("Iltimos, ism va familiyani to'liq yozing (masalan: Aliyev Vali).")
-        return
-    await state.update_data(name=t)
-    await state.set_state(Reg.school)
-    await message.answer("Maktab raqamingizni faqat raqamda yozing (masalan: 36):")
-
-
-@router.message(Reg.school, F.text)
-async def reg_school(message: Message, state: FSMContext):
-    t = message.text.strip()
-    if not t.isdigit() or not (1 <= int(t) <= 999):
-        await message.answer("Maktab raqamini faqat raqamda yozing, masalan: 36")
-        return
-    await state.update_data(school=int(t))
-    await state.set_state(Reg.grade)
-    await message.answer("Sinfingizni yozing (masalan: 9-A):")
-
-
-@router.message(Reg.grade, F.text)
-async def reg_grade(message: Message, state: FSMContext):
-    t = message.text.strip().upper()
-    if not (1 <= len(t) <= 8):
-        await message.answer("Sinfni qisqa yozing, masalan: 9-A")
-        return
-    data = await state.get_data()
-    uid = message.from_user.id
-    db.execute("UPDATE users SET full_name=?, school=?, grade=?, username=?, registered=1 "
-               "WHERE user_id=?",
-               (data["name"], data["school"], t, message.from_user.username, uid))
-    db.commit()
-    await state.clear()
-
-    u = get_user(uid)
-    inviter = u["referrer_id"]
-    if inviter and not db.execute("SELECT 1 FROM referrals WHERE invitee_id=?", (uid,)).fetchone():
-        db.execute("INSERT INTO referrals(invitee_id, inviter_id) VALUES(?,?)", (uid, inviter))
-        db.commit()
-        add_coins(inviter, COIN_REFERRAL, "referral")
-        try:
-            await message.bot.send_message(
-                inviter, f"🎉 Do'stingiz {data['name']} qo'shildi! Sizga +{COIN_REFERRAL} 🪙 berildi.")
-        except Exception:
-            pass
-
-    await message.answer(
-        "✅ Ro'yxatdan o'tdingiz!\n\n"
-        f"📋 Qoidalar:\n"
-        f"• {TOTAL_DAYS} kun davomida har kuni {len(DAYS[1])} tadan savol.\n"
-        f"• Har bir to'g'ri javob: +{COIN_CORRECT} 🪙\n"
-        f"• Har kuni to'xtovsiz qatnashsangiz (2-kundan boshlab): +{COIN_STREAK} 🪙 bonus\n"
-        f"• Do'st taklif qilsangiz: +{COIN_REFERRAL} 🪙\n\n"
-        "Boshlash uchun «🎯 Bugungi o'yin» tugmasini bosing.",
-        reply_markup=menu_kb())
-
-
-# --------------------------------------------------------------- O'YIN
-async def send_next(bot: Bot, chat_id: int, uid: int):
-    day = today_day()
-    if day < 1:
-        await bot.send_message(
-            chat_id, f"⏳ Tanlov {START_DATE.strftime('%d.%m.%Y')} sanada boshlanadi. Kuting!")
-        return
-    if day > TOTAL_DAYS:
-        await bot.send_message(chat_id, "🏁 Tanlov yakunlandi. Natijalarni «🏆 Reyting» da ko'ring.")
-        return
-    qids = DAYS[day]
-    answered = {r["qid"] for r in db.execute(
-        "SELECT qid FROM answers WHERE user_id=? AND day=?", (uid, day))}
-    pending = [q for q in qids if q not in answered]
-    if not pending:
-        db.execute("UPDATE users SET active_qid=NULL WHERE user_id=?", (uid,))
-        db.commit()
-        await bot.send_message(
-            chat_id, f"✅ Bugungi {len(qids)} ta savolning hammasini yechdingiz!\n"
-                     "Ertaga yangi savollar bilan kutamiz 👋")
-        return
-    qid = pending[0]
-    db.execute("UPDATE users SET active_qid=? WHERE user_id=?", (qid, uid))
-    db.commit()
-    await bot.send_message(
-        chat_id,
-        f"📅 {day}-kun | {len(answered) + 1}/{len(qids)}-savol\n\n"
-        f"{QUESTIONS[qid]['text']}\n\n✍️ Javobingizni yozib yuboring.")
-
-
-@router.message(F.text == BTN_PLAY)
-async def btn_play(message: Message, state: FSMContext):
-    await state.clear()
-    if not await require_access(message):
-        return
-    await send_next(message.bot, message.chat.id, message.from_user.id)
-
-
-def streak_len(uid: int, day: int) -> int:
-    n = 0
-    while day >= 1 and db.execute(
-            "SELECT 1 FROM daily_done WHERE user_id=? AND day=?", (uid, day)).fetchone():
-        n += 1
-        day -= 1
-    return n
-
-
-@router.message(StateFilter(None), F.text, ~F.text.startswith("/"), ~F.text.in_(MENU_TEXTS))
-async def on_answer(message: Message):
-    uid = message.from_user.id
-    u = get_user(uid)
-    if not u or not u["registered"]:
-        await message.answer("Boshlash uchun /start ni bosing.")
-        return
-    qid = u["active_qid"]
-    if not qid:
-        await message.answer("Menyudan tanlang 👇", reply_markup=menu_kb())
-        return
-    if not await is_subscribed(message.bot, uid):
-        await message.answer(SUB_TEXT, reply_markup=sub_kb())
-        return
-
-    q = QUESTIONS[qid]
-    day = today_day()
-    if q["day"] != day:
-        db.execute("UPDATE users SET active_qid=NULL WHERE user_id=?", (uid,))
-        db.commit()
-        await message.answer("Bu savolning vaqti o'tgan. Bugungi savollarga o'tamiz 👇")
-        await send_next(message.bot, message.chat.id, uid)
-        return
-
-    ok = is_correct(message.text, q["key"])
-    cur = db.execute("INSERT OR IGNORE INTO answers(user_id, qid, day, correct, answer, ts) "
-                     "VALUES(?,?,?,?,?,?)",
-                     (uid, qid, day, int(ok), message.text[:300], now_iso()))
-    db.execute("UPDATE users SET active_qid=NULL WHERE user_id=?", (uid,))
-    db.commit()
-    if cur.rowcount == 0:
-        await send_next(message.bot, message.chat.id, uid)
-        return
-
-    if ok:
-        add_coins(uid, COIN_CORRECT, "correct", day)
-        reply = f"✅ To'g'ri! +{COIN_CORRECT} 🪙"
+    ensure_user(message.from_user.id, message.from_user.username, ref)
+    if WEBAPP_URL:
+        text = ("Assalomu alaykum! 👋\n\nQishki ta'til zakovat tanlovi ilovasiga xush kelibsiz.\n"
+                "Har kuni 10 ta savol, tangalar va umumiy reyting sizni kutmoqda.\n\n"
+                "Boshlash uchun pastdagi tugmani bosing 👇")
     else:
-        reply = f"❌ Noto'g'ri.\nTo'g'ri javob: {q['answer']}"
-    if q["note"]:
-        reply += f"\n\nℹ️ {q['note']}"
-    await message.answer(reply)
-
-    done = db.execute("SELECT COUNT(*), COALESCE(SUM(correct),0) FROM answers "
-                      "WHERE user_id=? AND day=?", (uid, day)).fetchone()
-    if done[0] >= len(DAYS[day]):
-        db.execute("INSERT OR IGNORE INTO daily_done(user_id, day) VALUES(?,?)", (uid, day))
-        db.commit()
-        summary = f"🎉 {day}-kun yakunlandi!\nNatija: {done[1]}/{len(DAYS[day])} to'g'ri."
-        if db.execute("SELECT 1 FROM daily_done WHERE user_id=? AND day=?",
-                      (uid, day - 1)).fetchone():
-            add_coins(uid, COIN_STREAK, "streak", day)
-            summary += (f"\n🔥 {streak_len(uid, day)} kun ketma-ket! "
-                        f"Bonus: +{COIN_STREAK} 🪙")
-        summary += f"\n💰 Jami: {total_coins(uid)} 🪙"
-        await message.answer(summary)
-        return
-    await send_next(message.bot, message.chat.id, uid)
+        text = "Ilova manzili hali sozlanmagan. Administratorga murojaat qiling."
+    await message.answer(text, reply_markup=open_kb())
 
 
-# ------------------------------------------------------------- REYTING
-def render_top(rows, page: int, uid: int):
-    pages = max(1, (len(rows) + PAGE_SIZE - 1) // PAGE_SIZE)
-    page = min(max(page, 0), pages - 1)
-    lines = [f"🏆 Umumiy reyting ({len(rows)} ta ishtirokchi)\n"]
-    start = page * PAGE_SIZE
-    for i, r in enumerate(rows[start:start + PAGE_SIZE], start=start + 1):
-        medal = {1: "🥇", 2: "🥈", 3: "🥉"}.get(i, f"{i}.")
-        mark = " 👈" if r["user_id"] == uid else ""
-        lines.append(f"{medal} {r['full_name']} — {r['school']}-maktab, {r['grade']} — "
-                     f"{r['coins']} 🪙{mark}")
-    nav = []
-    if page > 0:
-        nav.append(InlineKeyboardButton(text="◀️", callback_data=f"top:{page - 1}"))
-    nav.append(InlineKeyboardButton(text=f"{page + 1}/{pages}", callback_data="noop"))
-    if page < pages - 1:
-        nav.append(InlineKeyboardButton(text="▶️", callback_data=f"top:{page + 1}"))
-    return "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=[nav])
-
-
-@router.message(F.text == BTN_TOP)
-@router.message(Command("top"))
-async def btn_top(message: Message, state: FSMContext):
-    await state.clear()
-    if not await require_access(message):
-        return
-    text, kb = render_top(leaderboard(), 0, message.from_user.id)
-    await message.answer(text, reply_markup=kb)
-
-
-@router.callback_query(F.data.startswith("top:"))
-async def cb_top(cb: CallbackQuery):
-    page = int(cb.data.split(":")[1])
-    text, kb = render_top(leaderboard(), page, cb.from_user.id)
-    try:
-        await cb.message.edit_text(text, reply_markup=kb)
-    except Exception:
-        pass
-    await cb.answer()
-
-
-@router.callback_query(F.data == "noop")
-async def cb_noop(cb: CallbackQuery):
-    await cb.answer()
-
-
-@router.message(F.text == BTN_ME)
-@router.message(Command("mening_hisobim"))
-async def btn_me(message: Message, state: FSMContext):
-    await state.clear()
-    if not await require_access(message):
-        return
-    uid = message.from_user.id
-    rows = leaderboard()
-    rank = next((i for i, r in enumerate(rows, 1) if r["user_id"] == uid), None)
-    day = today_day()
-    today_line = ""
-    if 1 <= day <= TOTAL_DAYS:
-        n = db.execute("SELECT COUNT(*) FROM answers WHERE user_id=? AND day=?",
-                       (uid, day)).fetchone()[0]
-        today_line = f"\n📅 Bugun: {n}/{len(DAYS[day])} savol yechildi"
-    invited = db.execute("SELECT COUNT(*) FROM referrals WHERE inviter_id=?", (uid,)).fetchone()[0]
-    await message.answer(
-        f"📊 Sizning hisobingiz\n\n💰 Tangalar: {total_coins(uid)} 🪙\n"
-        f"🏅 O'rningiz: {rank}-o'rin ({len(rows)} ta ishtirokchidan)"
-        f"{today_line}\n👥 Taklif qilgan do'stlar: {invited}")
-
-
-@router.message(F.text == BTN_INVITE)
-async def btn_invite(message: Message, state: FSMContext):
-    await state.clear()
-    if not await require_access(message):
-        return
-    link = f"https://t.me/{BOT_USERNAME}?start=ref_{message.from_user.id}"
-    await message.answer(
-        f"👥 Do'stlaringizni taklif qiling! Har bir do'st uchun +{COIN_REFERRAL} 🪙.\n\n"
-        f"Sizning shaxsiy havolangiz:\n{link}\n\n"
-        "Do'stingiz havola orqali kirib, obuna bo'lib, ro'yxatdan o'tgach tanga hisoblanadi.")
-
-
-# --------------------------------------------------------------- ADMIN
 def is_admin(message: Message) -> bool:
     return message.from_user.id in ADMIN_IDS
 
@@ -571,7 +520,7 @@ async def cmd_broadcast(message: Message, command: CommandObject):
     sent = 0
     for uid in ids:
         try:
-            await message.bot.send_message(uid, command.args)
+            await message.bot.send_message(uid, command.args, reply_markup=open_kb())
             sent += 1
         except Exception:
             pass
@@ -579,10 +528,9 @@ async def cmd_broadcast(message: Message, command: CommandObject):
     await message.answer(f"Yuborildi: {sent}/{len(ids)}")
 
 
-@router.message(StateFilter(None), ~F.text)
-async def other(message: Message):
-    await message.answer("Iltimos, matn ko'rinishida yozing yoki menyudan tanlang 👇",
-                         reply_markup=menu_kb())
+@router.message()
+async def fallback(message: Message):
+    await message.answer("O'yinni ochish uchun pastdagi tugmani bosing 👇", reply_markup=open_kb())
 
 
 # ---------------------------------------------------------------- ISHGA TUSHIRISH
@@ -590,7 +538,20 @@ async def main():
     global BOT_USERNAME
     bot = Bot(BOT_TOKEN)
     BOT_USERNAME = (await bot.get_me()).username
-    dp = Dispatcher(storage=MemoryStorage())
+
+    runner = web.AppRunner(build_web_app(bot))
+    await runner.setup()
+    await web.TCPSite(runner, "0.0.0.0", PORT).start()
+    logging.info("Veb-server ishga tushdi: port %s | WEBAPP_URL=%s", PORT, WEBAPP_URL or "(yo'q)")
+
+    if WEBAPP_URL:
+        try:
+            await bot.set_chat_menu_button(
+                menu_button=MenuButtonWebApp(text="🎮 O'ynash", web_app=WebAppInfo(url=WEBAPP_URL)))
+        except Exception:
+            logging.exception("Menyu tugmasini o'rnatib bo'lmadi")
+
+    dp = Dispatcher()
     dp.include_router(router)
     logging.info("Bot ishga tushdi: @%s | savollar: %d | kunlar: %d",
                  BOT_USERNAME, len(QUESTIONS), TOTAL_DAYS)
