@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Zakovat</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f3f4fb;--card:#fff;--text:#1c1e2b;--muted:#7a7f95;--line:#e5e7f2;--accent:#6c5ce7;--accent2:#8f7dff;--good:#0fb386;--bad:#e5484d;--gold:#f5a623;--soft:#f0eeff}
+[data-theme=dark]{--bg:#11121b;--card:#1b1d2a;--text:#f1f2f8;--muted:#8d92a9;--line:#2a2d3f;--soft:#262444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#app{max-width:520px;margin:0 auto;padding:14px 14px calc(92px + env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0;position:relative;overflow:hidden}
+.hero small{opacity:.85}
+.hero .coins{font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1.1;margin-top:4px}
+.hero .pill{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 12px;font-size:14px;margin-top:10px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.title{font-size:20px;font-weight:700;margin-bottom:6px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 16px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.5}
+.btn.ghost{background:var(--soft);color:var(--accent)}
+.btn.good{background:var(--good)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+input{width:100%;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font-size:17px;outline:none}
+input:focus{border-color:var(--accent)}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px}
+.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:20px}
+.big{font-size:52px;text-align:center;margin:8px 0}
+.center{text-align:center}
+.q{font-size:18px;line-height:1.5;white-space:pre-wrap}
+.res{border-radius:14px;padding:14px;margin-top:14px}
+.res.ok{background:rgba(15,179,134,.14);border:1px solid var(--good)}
+.res.no{background:rgba(229,72,77,.12);border:1px solid var(--bad)}
+.lb{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.lb:last-child{border-bottom:0}
+.lb.me{background:var(--soft);border-radius:12px;padding:11px 10px;border-bottom:0}
+.rk{width:34px;text-align:center;font-weight:700}
+.lb .nm{flex:1;min-width:0}
+.lb .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .cn{font-weight:800}
+.steps li{margin:6px 0}
+.steps{padding-left:20px;margin:8px 0 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:none;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;z-index:5}
+nav button{flex:1;max-width:130px;background:none;border:0;color:var(--muted);font-size:12px;padding:6px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:22px;line-height:1}
+nav button.on{color:var(--accent);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+#toast.show{opacity:1}
+.spin{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite;margin:60px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app"><div class="spin"></div></div>
+<nav id="nav">
+  <button data-tab="home"><span>🏠</span>Asosiy</button>
+  <button data-tab="game"><span>🎯</span>O'yin</button>
+  <button data-tab="top"><span>🏆</span>Reyting</button>
+  <button data-tab="invite"><span>👥</span>Do'stlar</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+document.documentElement.dataset.theme = (tg && tg.colorScheme) || "light";
+
+const app = document.getElementById("app");
+const nav = document.getElementById("nav");
+let ME = null, TAB = "home", TOP = null;
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const spinner = () => { app.innerHTML = '<div class="spin"></div>'; };
+
+async function api(path, data) {
+  const r = await fetch(path, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(Object.assign({initData: tg ? tg.initData : ""}, data || {}))
+  });
+  if (r.status === 401) throw new Error("auth");
+  return r.json();
+}
+function haptic(kind) { try { tg.HapticFeedback.notificationOccurred(kind); } catch (e) {} }
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+function setNav(show) {
+  nav.style.display = show ? "flex" : "none";
+  nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB));
+}
+nav.querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.tab));
+
+function fatal(msg) {
+  setNav(false);
+  app.innerHTML = `<div class="card center"><div class="big">⚠️</div><div class="title">${esc(msg || "Ulanishda xatolik")}</div>
+  <p class="muted small">Ilovani yopib, botdan qayta oching.</p><br>
+  <button class="btn ghost" onclick="boot()">Qayta urinish</button></div>`;
+}
+
+async function refreshMe() { ME = await api("/api/me"); return ME; }
+
+async function boot() {
+  spinner();
+  try { await refreshMe(); }
+  catch (e) { fatal(e.message === "auth" ? "Ilova faqat Telegram ichida ishlaydi" : "Ulanishda xatolik"); return; }
+  route();
+}
+function route() {
+  if (!ME.subscribed) return renderGate();
+  if (!ME.registered) return renderRegister();
+  go(TAB);
+}
+function go(tab) {
+  TAB = tab;
+  setNav(true);
+  window.scrollTo(0, 0);
+  ({home: renderHome, game: renderGame, top: renderTop, invite: renderInvite})[tab]();
+}
+async function handleErr(r) {
+  if (r.error === "not_subscribed" || r.error === "not_registered") { await refreshMe(); route(); return; }
+  if (r.error === "stale") { renderGame(); return; }
+  toast("Xatolik yuz berdi, qayta urinib ko'ring");
+}
+
+/* ------------------------------------------------------------ OBUNA */
+function renderGate() {
+  setNav(false);
+  app.innerHTML = `<div class="card center"><div class="big">📢</div>
+    <div class="title">Kanalga obuna bo'ling</div>
+    <p class="muted">Tanlovda qatnashish uchun avval kanalimizga obuna bo'lishingiz kerak.</p><br>
+    <button class="btn" id="ch">Kanalni ochish</button><br>
+    <button class="btn ghost" id="ck">✅ Obunani tekshirish</button></div>`;
+  document.getElementById("ch").onclick = () => {
+    const url = "https://t.me/" + ME.channel;
+    tg && tg.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, "_blank");
+  };
+  document.getElementById("ck").onclick = async () => {
+    try { await refreshMe(); } catch (e) { return toast("Ulanishda xatolik"); }
+    if (!ME.subscribed) { haptic("error"); return toast("Siz hali obuna bo'lmagansiz"); }
+    haptic("success"); route();
+  };
+}
+
+/* ------------------------------------------------------ RO'YXATDAN O'TISH */
+function renderRegister() {
+  setNav(false);
+  app.innerHTML = `<div class="card"><div class="title">Ro'yxatdan o'tish 📝</div>
+    <p class="muted small">Ma'lumotlaringiz umumiy reytingda ko'rinadi.</p>
+    <label>Ism va familiya</label><input id="rn" placeholder="Aliyev Vali" autocomplete="name">
+    <label>Maktab raqami</label><input id="rs" inputmode="numeric" placeholder="36">
+    <label>Sinf</label><input id="rg" placeholder="9-A">
+    <div class="err" id="re"></div>
+    <button class="btn" id="rb">Davom etish</button></div>`;
+  document.getElementById("rb").onclick = async function () {
+    const btn = this, er = document.getElementById("re");
+    btn.disabled = true; er.textContent = "";
+    try {
+      const r = await api("/api/register", {
+        name: document.getElementById("rn").value,
+        school: document.getElementById("rs").value,
+        grade: document.getElementById("rg").value
+      });
+      if (!r.ok) {
+        if (r.message) { er.textContent = r.message; haptic("error"); btn.disabled = false; return; }
+        btn.disabled = false; return handleErr(r);
+      }
+      haptic("success"); await refreshMe(); TAB = "home"; route();
+    } catch (e) { er.textContent = "Ulanishda xatolik"; btn.disabled = false; }
+  };
+}
+
+/* ------------------------------------------------------------ ASOSIY */
+function renderHome() {
+  const m = ME;
+  let action;
+  if (!m.started) action = `<button class="btn" disabled>⏳ Tanlov ${esc(m.start_date)} da boshlanadi</button>`;
+  else if (m.finished) action = `<button class="btn good" onclick="go('top')">🏁 Tanlov yakunlandi: natijalar</button>`;
+  else if (m.done_today) action = `<button class="btn" disabled>✅ Bugun hammasi yechildi</button>`;
+  else action = `<button class="btn" onclick="go('game')">🎯 ${m.today_answered ? "Davom etish" : "Boshlash"}</button>`;
+  const pct = m.today_total ? Math.round(100 * m.today_answered / m.today_total) : 0;
+  const dayLine = m.started && !m.finished
+    ? `<div class="row between"><b>${m.day}-kun</b><span class="muted small">${m.today_answered}/${m.today_total} savol</span></div>
+       <div class="bar" style="margin:10px 0 14px"><i style="width:${pct}%"></i></div>` : "";
+  app.innerHTML = `
+    <div class="card hero"><small>Salom, ${esc(m.name)}! 👋</small>
+      <div class="coins">${m.coins} 🪙</div>
+      <span class="pill">🏅 ${m.rank ? m.rank + "-o'rin" : "—"} / ${m.participants}</span>
+      <span class="pill">🔥 ${m.streak} kun</span></div>
+    <div class="card">${dayLine}${action}</div>
+    <div class="card"><div class="title">Qoidalar</div>
+      <ul class="steps">
+        <li>${m.total_days} kun davomida har kuni savollar beriladi.</li>
+        <li>Har bir to'g'ri javob: <b>+${m.coin_correct} 🪙</b></li>
+        <li>Har kuni to'xtovsiz qatnashsangiz (2-kundan): <b>+${m.coin_streak} 🪙</b></li>
+        <li>Do'st taklif qilsangiz: <b>+${m.coin_referral} 🪙</b></li>
+      </ul></div>`;
+}
+
+/* ------------------------------------------------------------- O'YIN */
+function msgCard(icon, title, text, extra) {
+  return `<div class="card center"><div class="big">${icon}</div><div class="title">${esc(title)}</div>
+  <p class="muted">${esc(text)}</p>${extra || ""}</div>`;
+}
+async function renderGame() {
+  if (!ME.started) { app.innerHTML = msgCard("⏳", "Tanlov hali boshlanmadi", "Tanlov " + ME.start_date + " sanada boshlanadi."); return; }
+  if (ME.finished) { app.innerHTML = msgCard("🏁", "Tanlov yakunlandi", "Natijalarni reytingdan ko'ring.", '<br><button class="btn" onclick="go(\'top\')">🏆 Reyting</button>'); return; }
+  spinner();
+  let q;
+  try { q = await api("/api/question"); } catch (e) { return fatal(); }
+  if (!q.ok) return handleErr(q);
+  if (q.done) {
+    await refreshMe();
+    app.innerHTML = msgCard("✅", "Bugun hammasini yechdingiz!", "Ertaga yangi savollar bilan kutamiz 👋",
+      '<br><button class="btn ghost" onclick="go(\'top\')">🏆 Reytingni ko\'rish</button>');
+    return;
+  }
+  drawQuestion(q);
+}
+function drawQuestion(q) {
+  const pct = Math.round(100 * (q.idx - 1) / q.total);
+  app.innerHTML = `<div class="row between small muted" style="margin-bottom:8px"><b>${q.day}-kun</b><span>${q.idx}/${q.total}-savol</span></div>
+    <div class="bar" style="margin-bottom:14px"><i style="width:${pct}%"></i></div>
+    <div class="card"><div class="q">${esc(q.text)}</div></div>
+    <div id="box"><input id="ans" placeholder="Javobingizni yozing..." enterkeyhint="send" autocomplete="off" maxlength="300">
+    <div style="height:10px"></div><button class="btn" id="sb">Javob berish</button></div>`;
+  const inp = document.getElementById("ans"), sb = document.getElementById("sb");
+  const submit = async () => {
+    const val = inp.value.trim();
+    if (!val) { haptic("error"); return toast("Javobni yozing"); }
+    sb.disabled = true; inp.disabled = true;
+    let r;
+    try { r = await api("/api/answer", {qid: q.qid, answer: val}); }
+    catch (e) { sb.disabled = false; inp.disabled = false; return toast("Ulanishda xatolik"); }
+    if (!r.ok) return handleErr(r);
+    showResult(r);
+  };
+  sb.onclick = submit;
+  inp.onkeydown = e => { if (e.key === "Enter") submit(); };
+  setTimeout(() => inp.focus(), 150);
+}
+function showResult(r) {
+  haptic(r.correct ? "success" : "error");
+  const head = r.correct
+    ? `<b>✅ To'g'ri!</b> <span>+${r.gained} 🪙</span>`
+    : `<b>❌ Noto'g'ri</b><div style="margin-top:6px">To'g'ri javob: <b>${esc(r.right_answer)}</b></div>`;
+  const note = r.note ? `<div class="muted small" style="margin-top:8px">ℹ️ ${esc(r.note)}</div>` : "";
+  const next = r.day_complete
+    ? `<button class="btn good" id="nx">Natijani ko'rish 🎉</button>`
+    : `<button class="btn" id="nx">Keyingi savol →</button>`;
+  document.getElementById("box").innerHTML =
+    `<div class="res ${r.correct ? "ok" : "no"}">${head}${note}</div><div style="height:12px"></div>${next}`;
+  document.getElementById("nx").onclick = () => r.day_complete ? showSummary(r.summary) : renderGame();
+}
+async function showSummary(s) {
+  haptic("success");
+  try { await refreshMe(); } catch (e) {}
+  app.innerHTML = `<div class="card center"><div class="big">🎉</div>
+    <div class="title">${s.day}-kun yakunlandi!</div>
+    <p style="font-size:20px;margin:8px 0"><b>${s.correct}/${s.total}</b> to'g'ri javob</p>
+    ${s.streak_bonus ? `<p>🔥 ${s.streak} kun ketma-ket! Bonus: <b>+${s.streak_bonus} 🪙</b></p>` : ""}
+    <p class="muted" style="margin-top:8px">Jami: <b>${s.coins} 🪙</b></p><br>
+    <button class="btn" onclick="go('top')">🏆 Reytingni ko'rish</button><br>
+    <button class="btn ghost" onclick="go('home')">Asosiy sahifa</button></div>`;
+}
+
+/* ----------------------------------------------------------- REYTING */
+async function renderTop() {
+  spinner();
+  let r;
+  try { r = await api("/api/top", {offset: 0}); } catch (e) { return fatal(); }
+  if (!r.ok) return handleErr(r);
+  TOP = r;
+  drawTop();
+}
+function drawTop() {
+  const medal = i => i === 1 ? "🥇" : i === 2 ? "🥈" : i === 3 ? "🥉" : i + ".";
+  const rows = TOP.rows.map(x => `<div class="lb ${x.me ? "me" : ""}"><div class="rk">${medal(x.rank)}</div>
+    <div class="nm"><b>${esc(x.name)}</b><span class="muted small">${esc(x.school)}-maktab · ${esc(x.grade)}</span></div>
+    <div class="cn">${x.coins} 🪙</div></div>`).join("");
+  const mine = TOP.me ? `<div class="card hero"><div class="row between"><div><small>Sizning o'rningiz</small>
+    <div style="font-size:28px;font-weight:800">${TOP.me.rank}-o'rin</div></div>
+    <div style="font-size:24px;font-weight:800">${TOP.me.coins} 🪙</div></div></div>` : "";
+  app.innerHTML = `${mine}<div class="card"><div class="title">🏆 Umumiy reyting <span class="muted small">(${TOP.total})</span></div>${rows}
+    ${TOP.has_more ? '<br><button class="btn ghost" id="more">Yana ko\'rsatish</button>' : ""}</div>`;
+  const more = document.getElementById("more");
+  if (more) more.onclick = async () => {
+    more.disabled = true;
+    try {
+      const n = await api("/api/top", {offset: TOP.rows.length});
+      if (n.ok) { TOP.rows = TOP.rows.concat(n.rows); TOP.has_more = n.has_more; TOP.me = n.me; drawTop(); }
+    } catch (e) { toast("Ulanishda xatolik"); more.disabled = false; }
+  };
+}
+
+/* ------------------------------------------------------------- DO'STLAR */
+function renderInvite() {
+  const link = `https://t.me/${ME.bot_username}?start=ref_${ME.uid}`;
+  app.innerHTML = `<div class="card hero center"><div style="font-size:46px">👥</div>
+    <div class="title" style="margin-top:4px">Do'stlaringizni taklif qiling</div>
+    <p>Har bir do'st uchun <b>+${ME.coin_referral} 🪙</b></p></div>
+    <div class="card"><label style="margin-top:0">Sizning shaxsiy havolangiz</label>
+      <input id="lk" readonly value="${esc(link)}"><div style="height:10px"></div>
+      <button class="btn" id="sh">📤 Do'stlarga yuborish</button><div style="height:8px"></div>
+      <button class="btn ghost" id="cp">📋 Nusxalash</button></div>
+    <div class="card row between"><span>Taklif qilgan do'stlaringiz</span><b style="font-size:22px">${ME.invited}</b></div>
+    <p class="muted small center">Do'stingiz havola orqali kirib, obuna bo'lib, ro'yxatdan o'tgach tanga hisoblanadi.</p>`;
+  document.getElementById("sh").onclick = () => {
+    const text = "Qishki ta'til zakovat tanlovida qatnash! Har kuni savollar, tangalar va reyting 🎯";
+    const url = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text);
+    tg && tg.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, "_blank");
+  };
+  document.getElementById("cp").onclick = async () => {
+    try { await navigator.clipboard.writeText(link); }
+    catch (e) { const i = document.getElementById("lk"); i.select(); document.execCommand("copy"); }
+    toast("Havola nusxalandi ✅");
+  };
+}
+
+boot();
+</script>
+</body>
+</html>
