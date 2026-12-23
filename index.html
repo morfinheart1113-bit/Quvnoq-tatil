@@ -159,6 +159,15 @@ nav button.on{color:#fff;font-weight:700;background:linear-gradient(135deg,rgba(
 .cb{background:radial-gradient(circle at 35% 30%,#5b6075,#0f1220)}
 .ck.kg::after{content:"♛\FE0E";font-size:calc(var(--cell) * .42);line-height:1;color:#e8a400;text-shadow:0 0 2px rgba(0,0,0,.6)}
 .status{text-align:center;font-weight:600;margin:12px 0}
+
+/* ---------- Globus / poytaxtlar */
+#globe{display:block;width:min(60vw,270px);height:min(60vw,270px);margin:8px auto 12px;border-radius:50%;cursor:grab;
+  touch-action:none;box-shadow:0 0 40px rgba(53,208,255,.45)}
+.flag{height:74px;max-width:150px;object-fit:contain;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts .btn{font-size:15px;padding:13px 8px;overflow-wrap:anywhere}
+.opts .btn.yes{background:linear-gradient(135deg,#12c98a,#2ee6a6);color:#04281c;opacity:1}
+.opts .btn.nope{background:rgba(255,107,129,.45);opacity:1}
 </style>
 </head>
 <body>
@@ -173,6 +182,7 @@ nav button.on{color:#fff;font-weight:700;background:linear-gradient(135deg,rgba(
   <button data-tab="home"><span>🏠</span>Asosiy</button>
   <button data-tab="game"><span>🎯</span>Zakovat</button>
   <button data-tab="games"><span>♟️</span>O'yinlar</button>
+  <button data-tab="geo"><span>🌍</span>Globus</button>
   <button data-tab="top"><span>🏆</span>Reyting</button>
   <button data-tab="invite"><span>👥</span>Do'stlar</button>
 </nav>
@@ -244,7 +254,7 @@ function go(tab, quiet) {
   setNav(true);
   window.scrollTo(0, 0);
   if (quiet) return;
-  ({home: renderHome, game: renderGame, games: renderGames, top: renderTop, invite: renderInvite})[tab]();
+  ({home: renderHome, game: renderGame, games: renderGames, top: renderTop, invite: renderInvite, geo: renderGeo})[tab]();
 }
 async function handleErr(r) {
   if (r.error === "not_subscribed" || r.error === "not_registered") { await refreshMe(); route(); return; }
@@ -320,6 +330,9 @@ function renderHome() {
     <div class="card row between"><div><b>♟️ Shaxmat va shashka</b>
       <div class="muted small">Har g'alaba: +1 🪙 · G'alabalar: ${m.game_wins}</div></div>
       <button class="btn ghost" style="width:auto;padding:11px 16px" onclick="go('games')">O'ynash</button></div>
+    <div class="card row between"><div><b>🌍 Poytaxtni top</b>
+      <div class="muted small">Bayroq va globus · har to'g'ri javob +1 🪙</div></div>
+      <button class="btn ghost" style="width:auto;padding:11px 16px" onclick="go('geo')">O'ynash</button></div>
     <div class="card"><div class="title">Qoidalar</div>
       <ul class="steps">
         <li>${m.total_days} kun davomida har kuni savollar beriladi.</li>
@@ -458,6 +471,7 @@ let G = null, GACT = {}, PACT = null, GSEL = [], GBUSY = false;
 let PVP_TIMER = null, TICK = null, SEEK = null, POLL_ID = null;
 
 function stopTimers() {
+  stopGlobe();
   clearInterval(PVP_TIMER); clearInterval(TICK); clearInterval(SEEK);
   PVP_TIMER = TICK = SEEK = null; POLL_ID = null;
 }
@@ -769,6 +783,123 @@ async function submitMove(path) {
   if (G.status === "win") haptic("success"); else if (G.status === "loss") haptic("error");
   drawGame();
   if (G.status !== "active") refreshMe().catch(() => {});
+}
+
+/* ------------------------------------------------------ POYTAXTNI TOP + GLOBUS */
+let WORLD = null, GL = {lat: 30, lng: 60, mark: null, target: null, raf: 0, seq: 0};
+const RAD = Math.PI / 180;
+const flagEmoji = c => [...c.toUpperCase()].map(x => String.fromCodePoint(127397 + x.charCodeAt(0))).join("");
+
+function stopGlobe() { cancelAnimationFrame(GL.raf); GL.raf = 0; GL.seq++; }
+
+function drawGlobe(cv) {
+  const ctx = cv.getContext("2d"), S = cv.width, R = S / 2 - 6, c = S / 2;
+  const sin0 = Math.sin(GL.lat * RAD), cos0 = Math.cos(GL.lat * RAD);
+  const project = (lng, lat) => {
+    const p = lat * RAD, l = (lng - GL.lng) * RAD, cp = Math.cos(p), sp = Math.sin(p), cl = Math.cos(l);
+    return [cp * Math.sin(l), cos0 * sp - sin0 * cp * cl, sin0 * sp + cos0 * cp * cl];
+  };
+  ctx.clearRect(0, 0, S, S);
+  const sea = ctx.createRadialGradient(c - R * .35, c - R * .4, R * .1, c, c, R);
+  sea.addColorStop(0, "#3f8fe0"); sea.addColorStop(1, "#0b2a63");
+  ctx.fillStyle = sea; ctx.beginPath(); ctx.arc(c, c, R, 0, 7); ctx.fill();
+  ctx.lineWidth = 1; ctx.strokeStyle = "rgba(5,30,30,.6)";
+  for (const [code, rings] of WORLD || []) {
+    ctx.fillStyle = code && code === GL.mark ? "#ffc857" : "#3fbf87";
+    for (const ring of rings) {
+      const pts = ring.map(q => project(q[0], q[1]));
+      if (!pts.some(p => p[2] > 0)) continue;
+      ctx.beginPath();
+      for (let [x, y, z] of pts) {
+        if (z < 0) { const n = Math.hypot(x, y) || 1; x /= n; y /= n; }   // orqa tomon: chetga bosiladi
+        ctx.lineTo(c + x * R, c - y * R);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  }
+  if (GL.target) {   // kichik davlatlar ham ko'rinishi uchun nishon
+    const [x, y, z] = project(GL.target[1], GL.target[0]);
+    if (z > 0) {
+      ctx.lineWidth = 5; ctx.strokeStyle = "#ff4f70";
+      ctx.beginPath(); ctx.arc(c + x * R, c - y * R, 18, 0, 7); ctx.stroke();
+    }
+  }
+}
+
+function startGlobe(cv) {
+  stopGlobe();
+  const seq = GL.seq;
+  let drag = null;
+  cv.onpointerdown = e => { drag = [e.clientX, e.clientY]; GL.free = true; cv.setPointerCapture(e.pointerId); };
+  cv.onpointerup = cv.onpointercancel = () => { drag = null; };
+  cv.onpointermove = e => {
+    if (!drag) return;
+    GL.lng -= (e.clientX - drag[0]) * .45;
+    GL.lat = Math.max(-80, Math.min(80, GL.lat + (e.clientY - drag[1]) * .45));
+    drag = [e.clientX, e.clientY];
+  };
+  const frame = () => {
+    if (seq !== GL.seq || !cv.isConnected) return;
+    if (!drag && !GL.free) {
+      if (GL.target) {   // davlatga silliq burilish
+        const d = ((GL.target[1] - GL.lng) % 360 + 540) % 360 - 180;
+        GL.lng += d * .08; GL.lat += (GL.target[0] - GL.lat) * .08;
+      } else GL.lng += .3;
+    }
+    drawGlobe(cv);
+    GL.raf = requestAnimationFrame(frame);
+  };
+  frame();
+}
+
+async function renderGeo() {
+  stopGlobe();
+  const seq = GL.seq;
+  spinner();
+  let q;
+  try {
+    const [res, world] = await Promise.all([
+      api("/api/geo/question"),
+      WORLD || fetch("/world.json").then(r => r.ok ? r.json() : null).catch(() => null)
+    ]);
+    q = res; WORLD = world;
+  } catch (e) { return fatal(); }
+  if (seq !== GL.seq || TAB !== "geo") return;   // foydalanuvchi boshqa bo'limga o'tib ketgan
+  if (!q.ok) return handleErr(q);
+  GL.mark = q.code; GL.target = [q.lat, q.lng]; GL.free = false;
+  const info = s => `Bugun: <b>${s.today_coins}/${s.limit} 🪙</b> · Jami topilgan: <b>${s.right}</b>`;
+  app.innerHTML = `<div class="small muted center" id="gs">${info(q.stats)}</div>
+    <canvas id="globe" width="640" height="640" aria-label="Globus: ${esc(q.name)}"></canvas>
+    <div class="card center"><img class="flag" id="fl" src="https://flagcdn.com/w320/${q.code}.png" alt="">
+      <div class="title" style="margin:8px 0 0">${esc(q.name)}</div>
+      <p class="muted small">${esc(q.region)} · Poytaxtini toping 👇</p></div>
+    <div id="opts" class="opts">${q.options.map(o => `<button class="btn ghost" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+    <div id="after"></div>`;
+  document.getElementById("fl").onerror = function () {
+    const d = document.createElement("div"); d.className = "big"; d.textContent = flagEmoji(q.code); this.replaceWith(d);
+  };
+  startGlobe(document.getElementById("globe"));
+  const btns = [...app.querySelectorAll("[data-o]")];
+  btns.forEach(b => b.onclick = async () => {
+    btns.forEach(x => x.disabled = true);
+    let r;
+    try { r = await api("/api/geo/answer", {code: q.code, answer: b.dataset.o}); }
+    catch (e) { btns.forEach(x => x.disabled = false); return toast("Ulanishda xatolik"); }
+    if (!r.ok) return r.error === "stale" ? renderGeo() : handleErr(r);
+    haptic(r.correct ? "success" : "error");
+    btns.forEach(x => {
+      if (x.dataset.o === r.right_answer) x.classList.add("yes");
+      else if (x === b) x.classList.add("nope");
+    });
+    document.getElementById("gs").innerHTML = info(r.stats);
+    const msg = !r.correct ? "❌ Noto'g'ri. To'g'ri javob: " + r.right_answer
+      : r.gained ? "✅ To'g'ri! +" + r.gained + " 🪙" : "✅ To'g'ri! Bugungi tanga limiti to'ldi, mashq qilishda davom eting.";
+    document.getElementById("after").innerHTML =
+      `<div class="res ${r.correct ? "ok" : "no"}">${esc(msg)}</div><div style="height:12px"></div><button class="btn" id="nx">Keyingi davlat →</button>`;
+    document.getElementById("nx").onclick = renderGeo;
+    window.scrollTo({top: document.body.scrollHeight, behavior: "smooth"});
+    refreshMe().catch(() => {});
+  });
 }
 
 boot();
