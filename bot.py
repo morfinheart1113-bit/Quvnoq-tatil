@@ -370,6 +370,15 @@ async def handle_index(request: web.Request):
     return web.FileResponse(INDEX_HTML, headers={"Cache-Control": "no-cache"})
 
 
+async def handle_logo(request: web.Request):
+    """Logotip: repozitoriyga logo.png (yoki .svg/.jpg/.webp) qo'yilsa, shu ko'rsatiladi."""
+    for name in ("logo.png", "logo.svg", "logo.jpg", "logo.jpeg", "logo.webp"):
+        path = INDEX_HTML.with_name(name)
+        if path.exists():
+            return web.FileResponse(path, headers={"Cache-Control": "public, max-age=600"})
+    raise web.HTTPNotFound()
+
+
 async def handle_health(request: web.Request):
     return web.Response(text="ok")
 
@@ -871,6 +880,7 @@ def build_web_app(bot) -> web.Application:
     app["bot"] = bot
     app.router.add_get("/", handle_index)
     app.router.add_get("/health", handle_health)
+    app.router.add_get("/logo", handle_logo)
     app.router.add_post("/api/me", api_me)
     app.router.add_post("/api/register", api_register)
     app.router.add_post("/api/question", api_question)
