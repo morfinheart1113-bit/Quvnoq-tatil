@@ -1,0 +1,1226 @@
+[
+ {
+  "id": 1,
+  "day": 1,
+  "title": "Maktab fanlari",
+  "rows": 12,
+  "cols": 12,
+  "words": [
+   {
+    "n": 1,
+    "dir": "A",
+    "r": 0,
+    "c": 1,
+    "len": 5,
+    "answer": "KITOB",
+    "clue": "Bilim manbai, varaqlardan iborat nashr"
+   },
+   {
+    "n": 5,
+    "dir": "A",
+    "r": 2,
+    "c": 0,
+    "len": 6,
+    "answer": "JURNAL",
+    "clue": "O'qituvchi davomat va baholarni yozib boradigan hujjat"
+   },
+   {
+    "n": 6,
+    "dir": "A",
+    "r": 2,
+    "c": 8,
+    "len": 4,
+    "answer": "SINF",
+    "clue": "O'quvchilar guruhi yoki ular o'qiydigan xona"
+   },
+   {
+    "n": 7,
+    "dir": "A",
+    "r": 4,
+    "c": 1,
+    "len": 11,
+    "answer": "INFORMATIKA",
+    "clue": "Kompyuter va axborot bilan ishlashni o'rgatuvchi fan"
+   },
+   {
+    "n": 10,
+    "dir": "A",
+    "r": 6,
+    "c": 6,
+    "len": 5,
+    "answer": "QALAM",
+    "clue": "Yozish va chizish asbobi"
+   },
+   {
+    "n": 11,
+    "dir": "A",
+    "r": 7,
+    "c": 0,
+    "len": 4,
+    "answer": "DARS",
+    "clue": "Maktabda o'qituvchi bilan o'tkaziladigan mashg'ulot"
+   },
+   {
+    "n": 12,
+    "dir": "A",
+    "r": 8,
+    "c": 6,
+    "len": 5,
+    "answer": "KIMYO",
+    "clue": "Moddalar va ularning o'zgarishini o'rganadigan fan"
+   },
+   {
+    "n": 13,
+    "dir": "A",
+    "r": 10,
+    "c": 3,
+    "len": 9,
+    "answer": "BIOLOGIYA",
+    "clue": "Tirik tabiat haqidagi fan"
+   },
+   {
+    "n": 2,
+    "dir": "D",
+    "r": 0,
+    "c": 3,
+    "len": 8,
+    "answer": "TANAFFUS",
+    "clue": "Darslar orasidagi dam olish vaqti"
+   },
+   {
+    "n": 3,
+    "dir": "D",
+    "r": 0,
+    "c": 11,
+    "len": 6,
+    "answer": "DAFTAR",
+    "clue": "Yozuv uchun varaqlar to'plami"
+   },
+   {
+    "n": 4,
+    "dir": "D",
+    "r": 1,
+    "c": 9,
+    "len": 6,
+    "answer": "FIZIKA",
+    "clue": "Harakat, kuch va energiyani o'rganadigan fan"
+   },
+   {
+    "n": 8,
+    "dir": "D",
+    "r": 4,
+    "c": 7,
+    "len": 8,
+    "answer": "ADABIYOT",
+    "clue": "Badiiy asarlar va yozuvchilar haqidagi fan"
+   },
+   {
+    "n": 9,
+    "dir": "D",
+    "r": 6,
+    "c": 1,
+    "len": 5,
+    "answer": "TARIX",
+    "clue": "O'tmishda bo'lgan voqealarni o'rganadigan fan"
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "day": 2,
+  "title": "O'zbekiston geografiyasi",
+  "rows": 12,
+  "cols": 12,
+  "words": [
+   {
+    "n": 3,
+    "dir": "A",
+    "r": 1,
+    "c": 5,
+    "len": 7,
+    "answer": "FARĞONA",
+    "clue": "Namangan, Andijon va Farg'ona viloyatlari joylashgan vodiy"
+   },
+   {
+    "n": 5,
+    "dir": "A",
+    "r": 3,
+    "c": 0,
+    "len": 6,
+    "answer": "TERMIZ",
+    "clue": "Surxondaryo viloyati markazi, Amudaryo bo'yidagi shahar"
+   },
+   {
+    "n": 9,
+    "dir": "A",
+    "r": 6,
+    "c": 8,
+    "len": 4,
+    "answer": "XIVA",
+    "clue": "Ichan qal'a joylashgan Xorazm shahri"
+   },
+   {
+    "n": 10,
+    "dir": "A",
+    "r": 9,
+    "c": 2,
+    "len": 9,
+    "answer": "SAMARQAND",
+    "clue": "Registon maydoni joylashgan qadimiy shahar"
+   },
+   {
+    "n": 11,
+    "dir": "A",
+    "r": 11,
+    "c": 3,
+    "len": 6,
+    "answer": "BUXORO",
+    "clue": "Ark qal'asi va Poyi Kalon majmuasi joylashgan shahar"
+   },
+   {
+    "n": 1,
+    "dir": "D",
+    "r": 0,
+    "c": 7,
+    "len": 4,
+    "answer": "OROL",
+    "clue": "Qurib borayotgan dengiz-ko'l"
+   },
+   {
+    "n": 2,
+    "dir": "D",
+    "r": 0,
+    "c": 11,
+    "len": 8,
+    "answer": "NAMANGAN",
+    "clue": "Yangiqo'rg'on tumani joylashgan viloyatning markazi"
+   },
+   {
+    "n": 4,
+    "dir": "D",
+    "r": 2,
+    "c": 4,
+    "len": 8,
+    "answer": "QIZILQUM",
+    "clue": "Amudaryo va Sirdaryo oralig'idagi katta cho'l"
+   },
+   {
+    "n": 5,
+    "dir": "D",
+    "r": 3,
+    "c": 0,
+    "len": 8,
+    "answer": "TOSHKENT",
+    "clue": "O'zbekistonning poytaxti"
+   },
+   {
+    "n": 6,
+    "dir": "D",
+    "r": 3,
+    "c": 9,
+    "len": 7,
+    "answer": "ANDIJON",
+    "clue": "Zahiriddin Muhammad Bobur tug'ilgan shahar"
+   },
+   {
+    "n": 7,
+    "dir": "D",
+    "r": 4,
+    "c": 6,
+    "len": 8,
+    "answer": "AMUDARYO",
+    "clue": "Markaziy Osiyodagi eng sersuv daryo"
+   },
+   {
+    "n": 8,
+    "dir": "D",
+    "r": 5,
+    "c": 2,
+    "len": 5,
+    "answer": "NUKUS",
+    "clue": "Qoraqalpog'iston Respublikasining poytaxti"
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "day": 3,
+  "title": "Tarix va ulug' allomalar",
+  "rows": 12,
+  "cols": 12,
+  "words": [
+   {
+    "n": 1,
+    "dir": "A",
+    "r": 0,
+    "c": 0,
+    "len": 8,
+    "answer": "REGISTON",
+    "clue": "Samarqanddagi uch madrasali mashhur maydon"
+   },
+   {
+    "n": 5,
+    "dir": "A",
+    "r": 2,
+    "c": 0,
+    "len": 8,
+    "answer": "XORAZMIY",
+    "clue": "Algebra fanining asoschisi bo'lgan buyuk olim"
+   },
+   {
+    "n": 6,
+    "dir": "A",
+    "r": 4,
+    "c": 7,
+    "len": 5,
+    "answer": "KALON",
+    "clue": "Buxorodagi mashhur minora nomi"
+   },
+   {
+    "n": 9,
+    "dir": "A",
+    "r": 6,
+    "c": 2,
+    "len": 7,
+    "answer": "ULUĞBEK",
+    "clue": "Samarqandda rasadxona qurdirgan hukmdor va astronom"
+   },
+   {
+    "n": 11,
+    "dir": "A",
+    "r": 9,
+    "c": 1,
+    "len": 7,
+    "answer": "BERUNIY",
+    "clue": "'Hindiston' asarining muallifi, qomusiy olim"
+   },
+   {
+    "n": 12,
+    "dir": "A",
+    "r": 11,
+    "c": 3,
+    "len": 6,
+    "answer": "NAVOIY",
+    "clue": "'Xamsa' muallifi, o'zbek adabiy tilining buyuk targ'ibotchisi"
+   },
+   {
+    "n": 2,
+    "dir": "D",
+    "r": 0,
+    "c": 3,
+    "len": 8,
+    "answer": "IPAKYOLI",
+    "clue": "Sharq va G'arbni bog'lagan qadimiy savdo yo'li"
+   },
+   {
+    "n": 3,
+    "dir": "D",
+    "r": 0,
+    "c": 5,
+    "len": 5,
+    "answer": "TEMUR",
+    "clue": "Sohibqiron laqabini olgan buyuk bobokalonimiz"
+   },
+   {
+    "n": 4,
+    "dir": "D",
+    "r": 1,
+    "c": 10,
+    "len": 7,
+    "answer": "BUXORIY",
+    "clue": "Hadislar to'plami 'Al-Jome as-sahih' muallifi"
+   },
+   {
+    "n": 5,
+    "dir": "D",
+    "r": 2,
+    "c": 0,
+    "len": 5,
+    "answer": "XAMSA",
+    "clue": "Navoiyning besh dostondan iborat asari"
+   },
+   {
+    "n": 7,
+    "dir": "D",
+    "r": 4,
+    "c": 8,
+    "len": 3,
+    "answer": "ARK",
+    "clue": "Buxorodagi qadimiy qal'a"
+   },
+   {
+    "n": 8,
+    "dir": "D",
+    "r": 5,
+    "c": 6,
+    "len": 7,
+    "answer": "IBNSINO",
+    "clue": "'Tib qonunlari' asarini yozgan buyuk tabib"
+   },
+   {
+    "n": 10,
+    "dir": "D",
+    "r": 7,
+    "c": 1,
+    "len": 5,
+    "answer": "BOBUR",
+    "clue": "'Boburnoma' asarining muallifi"
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "day": 4,
+  "title": "Adabiyot va ona tili",
+  "rows": 11,
+  "cols": 11,
+  "words": [
+   {
+    "n": 1,
+    "dir": "A",
+    "r": 0,
+    "c": 0,
+    "len": 5,
+    "answer": "ROMAN",
+    "clue": "Katta hajmli nasriy asar turi"
+   },
+   {
+    "n": 5,
+    "dir": "A",
+    "r": 2,
+    "c": 2,
+    "len": 8,
+    "answer": "QAHRAMON",
+    "clue": "Asardagi asosiy shaxs"
+   },
+   {
+    "n": 7,
+    "dir": "A",
+    "r": 5,
+    "c": 3,
+    "len": 6,
+    "answer": "QOFIYA",
+    "clue": "She'r misralari oxiridagi o'zaro uyg'un tovushlar"
+   },
+   {
+    "n": 9,
+    "dir": "A",
+    "r": 7,
+    "c": 1,
+    "len": 5,
+    "answer": "LUĞAT",
+    "clue": "So'zlarning izohi berilgan kitob"
+   },
+   {
+    "n": 10,
+    "dir": "A",
+    "r": 8,
+    "c": 6,
+    "len": 5,
+    "answer": "SIFAT",
+    "clue": "Narsaning belgisini bildiruvchi so'z turkumi"
+   },
+   {
+    "n": 12,
+    "dir": "A",
+    "r": 10,
+    "c": 1,
+    "len": 9,
+    "answer": "TOPISHMOQ",
+    "clue": "Yechimini topish kerak bo'lgan mazmundor jumla"
+   },
+   {
+    "n": 1,
+    "dir": "D",
+    "r": 0,
+    "c": 0,
+    "len": 6,
+    "answer": "RAVISH",
+    "clue": "Harakat belgisini bildiruvchi so'z turkumi"
+   },
+   {
+    "n": 2,
+    "dir": "D",
+    "r": 0,
+    "c": 2,
+    "len": 5,
+    "answer": "MAQOL",
+    "clue": "Xalq donoligini ifodalovchi qisqa hikmatli ibora"
+   },
+   {
+    "n": 3,
+    "dir": "D",
+    "r": 0,
+    "c": 6,
+    "len": 7,
+    "answer": "MUALLIF",
+    "clue": "Asarni yozgan kishi"
+   },
+   {
+    "n": 4,
+    "dir": "D",
+    "r": 1,
+    "c": 8,
+    "len": 3,
+    "answer": "SON",
+    "clue": "'Nechta?' so'rog'iga javob beruvchi so'z turkumi"
+   },
+   {
+    "n": 6,
+    "dir": "D",
+    "r": 2,
+    "c": 4,
+    "len": 6,
+    "answer": "HIKOYA",
+    "clue": "Hajmi kichik nasriy asar"
+   },
+   {
+    "n": 8,
+    "dir": "D",
+    "r": 5,
+    "c": 8,
+    "len": 6,
+    "answer": "ALIFBO",
+    "clue": "Tartib bilan joylashgan harflar majmui"
+   },
+   {
+    "n": 11,
+    "dir": "D",
+    "r": 9,
+    "c": 1,
+    "len": 2,
+    "answer": "OT",
+    "clue": "'Kim?' va 'nima?' so'roqlariga javob beruvchi so'z turkumi"
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "day": 5,
+  "title": "Tabiat va biologiya",
+  "rows": 11,
+  "cols": 12,
+  "words": [
+   {
+    "n": 1,
+    "dir": "A",
+    "r": 0,
+    "c": 1,
+    "len": 8,
+    "answer": "HASHAROT",
+    "clue": "Olti oyoqli umurtqasiz hayvon"
+   },
+   {
+    "n": 5,
+    "dir": "A",
+    "r": 3,
+    "c": 8,
+    "len": 4,
+    "answer": "MIYA",
+    "clue": "Bosh suyagi ichida joylashgan asab markazi"
+   },
+   {
+    "n": 6,
+    "dir": "A",
+    "r": 4,
+    "c": 1,
+    "len": 5,
+    "answer": "YURAK",
+    "clue": "Qonni haydab turuvchi a'zo"
+   },
+   {
+    "n": 9,
+    "dir": "A",
+    "r": 7,
+    "c": 3,
+    "len": 9,
+    "answer": "XLOROFILL",
+    "clue": "Barglarga yashil rang beruvchi modda"
+   },
+   {
+    "n": 10,
+    "dir": "A",
+    "r": 9,
+    "c": 0,
+    "len": 5,
+    "answer": "SUYAK",
+    "clue": "Skeletni tashkil etuvchi qattiq to'qima"
+   },
+   {
+    "n": 11,
+    "dir": "A",
+    "r": 10,
+    "c": 6,
+    "len": 6,
+    "answer": "QŌNĞIZ",
+    "clue": "Qattiq qanotli hashorat"
+   },
+   {
+    "n": 1,
+    "dir": "D",
+    "r": 0,
+    "c": 1,
+    "len": 7,
+    "answer": "HUJAYRA",
+    "clue": "Tirik organizmning eng kichik tuzilish birligi"
+   },
+   {
+    "n": 2,
+    "dir": "D",
+    "r": 0,
+    "c": 11,
+    "len": 4,
+    "answer": "ŌPKA",
+    "clue": "Nafas olishni ta'minlovchi a'zo"
+   },
+   {
+    "n": 3,
+    "dir": "D",
+    "r": 2,
+    "c": 9,
+    "len": 7,
+    "answer": "VITAMIN",
+    "clue": "Organizm uchun zarur bo'lgan organik moddalar"
+   },
+   {
+    "n": 4,
+    "dir": "D",
+    "r": 3,
+    "c": 4,
+    "len": 7,
+    "answer": "KAPALAK",
+    "clue": "G'umbakdan chiqadigan rang-barang qanotli hashorat"
+   },
+   {
+    "n": 7,
+    "dir": "D",
+    "r": 5,
+    "c": 6,
+    "len": 4,
+    "answer": "BARG",
+    "clue": "O'simlikning fotosintez bo'ladigan qismi"
+   },
+   {
+    "n": 8,
+    "dir": "D",
+    "r": 6,
+    "c": 11,
+    "len": 5,
+    "answer": "ILDIZ",
+    "clue": "O'simlikni tuproqqa mahkamlaydigan va suv so'radigan qismi"
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "day": 6,
+  "title": "Matematika va fizika",
+  "rows": 12,
+  "cols": 12,
+  "words": [
+   {
+    "n": 1,
+    "dir": "A",
+    "r": 0,
+    "c": 5,
+    "len": 7,
+    "answer": "KVADRAT",
+    "clue": "To'rt tomoni teng to'g'ri to'rtburchak"
+   },
+   {
+    "n": 4,
+    "dir": "A",
+    "r": 2,
+    "c": 3,
+    "len": 8,
+    "answer": "ENERGIYA",
+    "clue": "Ish bajarish qobiliyati"
+   },
+   {
+    "n": 6,
+    "dir": "A",
+    "r": 4,
+    "c": 0,
+    "len": 6,
+    "answer": "RADIUS",
+    "clue": "Aylana markazidan uning istalgan nuqtasigacha bo'lgan masofa"
+   },
+   {
+    "n": 11,
+    "dir": "A",
+    "r": 7,
+    "c": 2,
+    "len": 8,
+    "answer": "TENGLAMA",
+    "clue": "Noma'lum son qatnashgan tenglik"
+   },
+   {
+    "n": 12,
+    "dir": "A",
+    "r": 11,
+    "c": 2,
+    "len": 10,
+    "answer": "UCHBURCHAK",
+    "clue": "Uchta tomoni va uchta burchagi bor shakl"
+   },
+   {
+    "n": 2,
+    "dir": "D",
+    "r": 0,
+    "c": 8,
+    "len": 5,
+    "answer": "DOIRA",
+    "clue": "Aylana bilan chegaralangan tekis shakl"
+   },
+   {
+    "n": 3,
+    "dir": "D",
+    "r": 2,
+    "c": 0,
+    "len": 8,
+    "answer": "PERIMETR",
+    "clue": "Shakl barcha tomonlari uzunliklarining yig'indisi"
+   },
+   {
+    "n": 5,
+    "dir": "D",
+    "r": 2,
+    "c": 4,
+    "len": 6,
+    "answer": "NYUTON",
+    "clue": "Kuch o'lchov birligi"
+   },
+   {
+    "n": 7,
+    "dir": "D",
+    "r": 5,
+    "c": 7,
+    "len": 7,
+    "answer": "DIAMETR",
+    "clue": "Aylananing markazidan o'tuvchi eng uzun vatar"
+   },
+   {
+    "n": 8,
+    "dir": "D",
+    "r": 6,
+    "c": 2,
+    "len": 4,
+    "answer": "ATOM",
+    "clue": "Kimyoviy elementning eng kichik zarrasi"
+   },
+   {
+    "n": 9,
+    "dir": "D",
+    "r": 6,
+    "c": 9,
+    "len": 4,
+    "answer": "KASR",
+    "clue": "Butunning bir yoki bir necha qismi"
+   },
+   {
+    "n": 10,
+    "dir": "D",
+    "r": 6,
+    "c": 11,
+    "len": 6,
+    "answer": "TEZLIK",
+    "clue": "Bosib o'tilgan yo'lning vaqtga nisbati"
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "day": 7,
+  "title": "Informatika va texnologiya",
+  "rows": 12,
+  "cols": 12,
+  "words": [
+   {
+    "n": 1,
+    "dir": "A",
+    "r": 0,
+    "c": 1,
+    "len": 8,
+    "answer": "ALGORITM",
+    "clue": "Masalani yechishning aniq ketma-ket qadamlari"
+   },
+   {
+    "n": 5,
+    "dir": "A",
+    "r": 2,
+    "c": 8,
+    "len": 4,
+    "answer": "FAYL",
+    "clue": "Kompyuterda nom bilan saqlanadigan ma'lumot"
+   },
+   {
+    "n": 6,
+    "dir": "A",
+    "r": 3,
+    "c": 2,
+    "len": 6,
+    "answer": "PIKSEL",
+    "clue": "Raqamli rasmning eng kichik nuqtasi"
+   },
+   {
+    "n": 7,
+    "dir": "A",
+    "r": 5,
+    "c": 0,
+    "len": 10,
+    "answer": "SICHQONCHA",
+    "clue": "Ekrandagi ko'rsatkichni boshqaruvchi qurilma"
+   },
+   {
+    "n": 9,
+    "dir": "A",
+    "r": 7,
+    "c": 0,
+    "len": 9,
+    "answer": "KOMPYUTER",
+    "clue": "Axborotni qayta ishlaydigan elektron qurilma"
+   },
+   {
+    "n": 12,
+    "dir": "A",
+    "r": 11,
+    "c": 2,
+    "len": 10,
+    "answer": "KLAVIATURA",
+    "clue": "Harf va raqam tugmalari bor kiritish qurilmasi"
+   },
+   {
+    "n": 2,
+    "dir": "D",
+    "r": 0,
+    "c": 6,
+    "len": 8,
+    "answer": "INTERNET",
+    "clue": "Butun dunyo kompyuterlarini birlashtiruvchi tarmoq"
+   },
+   {
+    "n": 3,
+    "dir": "D",
+    "r": 1,
+    "c": 0,
+    "len": 5,
+    "answer": "VIRUS",
+    "clue": "Kompyuterga zarar yetkazuvchi zararli dastur"
+   },
+   {
+    "n": 4,
+    "dir": "D",
+    "r": 1,
+    "c": 9,
+    "len": 5,
+    "answer": "PAPKA",
+    "clue": "Fayllarni guruhlab saqlaydigan joy"
+   },
+   {
+    "n": 8,
+    "dir": "D",
+    "r": 6,
+    "c": 10,
+    "len": 6,
+    "answer": "DASTUR",
+    "clue": "Kompyuterga berilgan buyruqlar to'plami"
+   },
+   {
+    "n": 10,
+    "dir": "D",
+    "r": 7,
+    "c": 3,
+    "len": 5,
+    "answer": "PAROL",
+    "clue": "Hisobingizni himoya qiluvchi maxfiy so'z"
+   },
+   {
+    "n": 11,
+    "dir": "D",
+    "r": 7,
+    "c": 8,
+    "len": 5,
+    "answer": "ROBOT",
+    "clue": "Dastur asosida ishlaydigan avtomat qurilma"
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "day": 8,
+  "title": "Navro'z va qadriyatlar",
+  "rows": 12,
+  "cols": 11,
+  "words": [
+   {
+    "n": 3,
+    "dir": "A",
+    "r": 0,
+    "c": 5,
+    "len": 6,
+    "answer": "CHAPON",
+    "clue": "Milliy ustki kiyim"
+   },
+   {
+    "n": 6,
+    "dir": "A",
+    "r": 2,
+    "c": 6,
+    "len": 5,
+    "answer": "SALOM",
+    "clue": "Uchrashganda aytiladigan ezgu so'z"
+   },
+   {
+    "n": 7,
+    "dir": "A",
+    "r": 3,
+    "c": 0,
+    "len": 7,
+    "answer": "MAHALLA",
+    "clue": "Qo'ni-qo'shnilar jamoasi"
+   },
+   {
+    "n": 9,
+    "dir": "A",
+    "r": 6,
+    "c": 5,
+    "len": 6,
+    "answer": "NAVRŌZ",
+    "clue": "21-mart kuni nishonlanadigan bahor bayrami"
+   },
+   {
+    "n": 11,
+    "dir": "A",
+    "r": 8,
+    "c": 3,
+    "len": 7,
+    "answer": "SUMALAK",
+    "clue": "Navro'zda bug'doy o'sig'idan pishiriladigan taom"
+   },
+   {
+    "n": 12,
+    "dir": "A",
+    "r": 10,
+    "c": 2,
+    "len": 4,
+    "answer": "PLOV",
+    "clue": "O'zbek milliy taomi"
+   },
+   {
+    "n": 1,
+    "dir": "D",
+    "r": 0,
+    "c": 0,
+    "len": 6,
+    "answer": "MEHMON",
+    "clue": "Uyga taklif bilan kelgan kishi"
+   },
+   {
+    "n": 2,
+    "dir": "D",
+    "r": 0,
+    "c": 2,
+    "len": 6,
+    "answer": "HASHAR",
+    "clue": "Ko'pchilik birgalikda bajaradigan ixtiyoriy ish"
+   },
+   {
+    "n": 4,
+    "dir": "D",
+    "r": 0,
+    "c": 9,
+    "len": 4,
+    "answer": "ODOB",
+    "clue": "Chiroyli muomala va xulq-atvor"
+   },
+   {
+    "n": 5,
+    "dir": "D",
+    "r": 1,
+    "c": 4,
+    "len": 5,
+    "answer": "ATLAS",
+    "clue": "Farg'ona vodiysida to'qiladigan yaltiroq ipak mato"
+   },
+   {
+    "n": 6,
+    "dir": "D",
+    "r": 2,
+    "c": 6,
+    "len": 5,
+    "answer": "SAMSA",
+    "clue": "Tandirda pishiriladigan xamir taom"
+   },
+   {
+    "n": 8,
+    "dir": "D",
+    "r": 4,
+    "c": 8,
+    "len": 6,
+    "answer": "KARNAY",
+    "clue": "Nafas bilan chalinadigan uzun milliy cholg'u"
+   },
+   {
+    "n": 10,
+    "dir": "D",
+    "r": 7,
+    "c": 4,
+    "len": 5,
+    "answer": "DUTOR",
+    "clue": "Ikki torli milliy cholg'u"
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "day": 9,
+  "title": "Sport va sog'lom hayot",
+  "rows": 12,
+  "cols": 12,
+  "words": [
+   {
+    "n": 1,
+    "dir": "A",
+    "r": 0,
+    "c": 2,
+    "len": 7,
+    "answer": "SHAXMAT",
+    "clue": "64 katakli doskada o'ynaladigan aqliy o'yin"
+   },
+   {
+    "n": 4,
+    "dir": "A",
+    "r": 2,
+    "c": 2,
+    "len": 7,
+    "answer": "STADION",
+    "clue": "Katta sport maydoni"
+   },
+   {
+    "n": 5,
+    "dir": "A",
+    "r": 4,
+    "c": 1,
+    "len": 10,
+    "answer": "GIMNASTIKA",
+    "clue": "Egiluvchanlik va epchillikni talab qiladigan sport"
+   },
+   {
+    "n": 10,
+    "dir": "A",
+    "r": 7,
+    "c": 1,
+    "len": 9,
+    "answer": "OLIMPIADA",
+    "clue": "To'rt yilda bir marta o'tadigan butunjahon sport o'yinlari"
+   },
+   {
+    "n": 11,
+    "dir": "A",
+    "r": 9,
+    "c": 5,
+    "len": 7,
+    "answer": "SHASHKA",
+    "clue": "Dona yeyish majburiy bo'lgan doska o'yini"
+   },
+   {
+    "n": 12,
+    "dir": "A",
+    "r": 10,
+    "c": 0,
+    "len": 4,
+    "answer": "BOKS",
+    "clue": "Qo'lqop kiyib olishiladigan sport turi"
+   },
+   {
+    "n": 2,
+    "dir": "D",
+    "r": 0,
+    "c": 8,
+    "len": 6,
+    "answer": "TENNIS",
+    "clue": "Raketka bilan o'ynaladigan o'yin"
+   },
+   {
+    "n": 3,
+    "dir": "D",
+    "r": 1,
+    "c": 10,
+    "len": 5,
+    "answer": "MEDAL",
+    "clue": "G'oliblarga beriladigan mukofot"
+   },
+   {
+    "n": 6,
+    "dir": "D",
+    "r": 4,
+    "c": 6,
+    "len": 6,
+    "answer": "SUZISH",
+    "clue": "Suvda harakatlanish sporti"
+   },
+   {
+    "n": 7,
+    "dir": "D",
+    "r": 6,
+    "c": 1,
+    "len": 6,
+    "answer": "SOĞLOM",
+    "clue": "Kasal bo'lmagan, baquvvat"
+   },
+   {
+    "n": 8,
+    "dir": "D",
+    "r": 6,
+    "c": 9,
+    "len": 5,
+    "answer": "MASHQ",
+    "clue": "Jismoniy tarbiya uchun bajariladigan harakatlar"
+   },
+   {
+    "n": 9,
+    "dir": "D",
+    "r": 6,
+    "c": 11,
+    "len": 6,
+    "answer": "KURASH",
+    "clue": "O'zbekistonning milliy kurash turi"
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "day": 10,
+  "title": "Koinot sayohati",
+  "rows": 12,
+  "cols": 12,
+  "words": [
+   {
+    "n": 1,
+    "dir": "A",
+    "r": 0,
+    "c": 0,
+    "len": 5,
+    "answer": "ZUHRO",
+    "clue": "Tong va kechqurun ko'rinadigan yorqin sayyora"
+   },
+   {
+    "n": 3,
+    "dir": "A",
+    "r": 2,
+    "c": 3,
+    "len": 9,
+    "answer": "KOSMONAVT",
+    "clue": "Kosmosga uchadigan inson"
+   },
+   {
+    "n": 5,
+    "dir": "A",
+    "r": 4,
+    "c": 1,
+    "len": 8,
+    "answer": "TUTILISH",
+    "clue": "Quyosh yoki Oy yorug'ligining to'silishi hodisasi"
+   },
+   {
+    "n": 11,
+    "dir": "A",
+    "r": 6,
+    "c": 8,
+    "len": 4,
+    "answer": "MARS",
+    "clue": "Qizil sayyora nomi"
+   },
+   {
+    "n": 12,
+    "dir": "A",
+    "r": 7,
+    "c": 0,
+    "len": 3,
+    "answer": "YER",
+    "clue": "Biz yashaydigan sayyora"
+   },
+   {
+    "n": 13,
+    "dir": "A",
+    "r": 8,
+    "c": 8,
+    "len": 2,
+    "answer": "OY",
+    "clue": "Yerning tabiiy yo'ldoshi"
+   },
+   {
+    "n": 14,
+    "dir": "A",
+    "r": 11,
+    "c": 1,
+    "len": 9,
+    "answer": "GALAKTIKA",
+    "clue": "Milliardlab yulduzlar to'plami"
+   },
+   {
+    "n": 2,
+    "dir": "D",
+    "r": 0,
+    "c": 3,
+    "len": 6,
+    "answer": "RAKETA",
+    "clue": "Kosmosga uchish uchun ishlatiladigan apparat"
+   },
+   {
+    "n": 4,
+    "dir": "D",
+    "r": 2,
+    "c": 11,
+    "len": 8,
+    "answer": "TELESKOP",
+    "clue": "Uzoqdagi osmon jismlarini kuzatish asbobi"
+   },
+   {
+    "n": 6,
+    "dir": "D",
+    "r": 5,
+    "c": 0,
+    "len": 6,
+    "answer": "QUYOSH",
+    "clue": "Yerga yorug'lik va issiqlik beradigan yulduz"
+   },
+   {
+    "n": 7,
+    "dir": "D",
+    "r": 5,
+    "c": 9,
+    "len": 7,
+    "answer": "SAYYORA",
+    "clue": "Yulduz atrofida aylanadigan katta osmon jismi"
+   },
+   {
+    "n": 8,
+    "dir": "D",
+    "r": 6,
+    "c": 2,
+    "len": 6,
+    "answer": "ORBITA",
+    "clue": "Osmon jismining aylanish yo'li"
+   },
+   {
+    "n": 9,
+    "dir": "D",
+    "r": 6,
+    "c": 4,
+    "len": 6,
+    "answer": "KOMETA",
+    "clue": "Dumli osmon jismi"
+   },
+   {
+    "n": 10,
+    "dir": "D",
+    "r": 6,
+    "c": 6,
+    "len": 6,
+    "answer": "KOINOT",
+    "clue": "Butun olam, yulduzlar va sayyoralar makoni"
+   }
+  ]
+ }
+]
