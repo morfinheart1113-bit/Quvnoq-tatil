@@ -26,7 +26,6 @@ from aiogram import Bot, Dispatcher, Router
 from aiogram.enums import ChatMemberStatus
 from aiogram.filters import Command, CommandObject, CommandStart
 import games as game_logic
-import geo
 from aiogram.types import (
     BufferedInputFile, InlineKeyboardButton, InlineKeyboardMarkup,
     MenuButtonWebApp, Message, WebAppInfo,
@@ -50,11 +49,11 @@ COIN_CORRECT = 1      # har bir to'g'ri javob
 COIN_STREAK = 2       # ketma-ket kunlar uchun kunlik bonus (2-kundan boshlab)
 COIN_REFERRAL = 5     # do'st taklif qilgani uchun
 COIN_GAME_WIN = 1     # shaxmat/shashkada har bir g'alaba uchun
-COIN_GEO = 1          # poytaxtni to'g'ri topgani uchun
-GEO_DAILY_LIMIT = 10  # bir kunda shu o'yindan ko'pi bilan shuncha tanga
+COIN_CROSSWORD = 1    # yechilgan krossvord uchun
+CW_MAX_HINTS = 3      # har bir krossvordda harf ochish soni
+CW_PATH = Path(os.getenv("CW_PATH") or Path(__file__).with_name("crosswords.json"))
 TOP_PAGE = 20
 INDEX_HTML = Path(__file__).with_name("index.html")
-WORLD_JSON = Path(__file__).with_name("world.json")   # globus xaritasi
 
 logging.basicConfig(level=logging.INFO)
 router = Router()
@@ -161,10 +160,10 @@ CREATE TABLE IF NOT EXISTS pvp_games(
     coin_awarded INTEGER DEFAULT 0, created_ts REAL, last_move_ts REAL,
     created_at TEXT, updated_at TEXT);
 CREATE INDEX IF NOT EXISTS idx_pvp_status ON pvp_games(status, white_id, black_id);
-CREATE TABLE IF NOT EXISTS geo_answers(
-    id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, code TEXT, correct INTEGER, ts TEXT);
-CREATE INDEX IF NOT EXISTS idx_geo_user ON geo_answers(user_id, ts);
-CREATE TABLE IF NOT EXISTS geo_current(user_id INTEGER PRIMARY KEY, code TEXT, options TEXT);
+CREATE TABLE IF NOT EXISTS cw_progress(
+    user_id INTEGER, cw_id INTEGER, letters TEXT DEFAULT '{}', hints INTEGER DEFAULT 0,
+    solved INTEGER DEFAULT 0, coin_awarded INTEGER DEFAULT 0, updated_at TEXT,
+    PRIMARY KEY(user_id, cw_id));
 """)
 db.commit()
 
@@ -883,62 +882,190 @@ async def api_pvp_resign(request: web.Request):
         return web.json_response({"ok": True, "game": pvp_view(row, uid)})
 
 
-# ------------------------------------------------------------ POYTAXTNI TOP
-async def handle_world(request: web.Request):
-    return web.FileResponse(WORLD_JSON, headers={"Cache-Control": "public, max-age=86400"})
+# ------------------------------------------------------------------- KROSSVORD
+CW_ALPHABET = set("ABCDEFGHIJKLMNOPQRSTUVWXYZŌĞ")
 
 
-def geo_stats(uid: int) -> dict:
-    today = datetime.now(TZ).date().isoformat()
-    coins = db.execute("SELECT COALESCE(SUM(amount),0) FROM ledger WHERE user_id=? AND reason='geo' "
-                       "AND ts>=?", (uid, today)).fetchone()[0]
-    right = db.execute("SELECT COALESCE(SUM(correct),0) FROM geo_answers WHERE user_id=?",
-                       (uid,)).fetchone()[0]
-    return {"today_coins": coins, "limit": GEO_DAILY_LIMIT, "right": right, "coins": total_coins(uid)}
+def load_crosswords():
+    if not CW_PATH.exists():
+        logging.warning("crosswords.json topilmadi: krossvord o'chirilgan")
+        return {}
+    out = {}
+    for p in json.loads(CW_PATH.read_text(encoding="utf-8")):
+        sol = {}
+        for w in p["words"]:
+            for k, ch in enumerate(w["answer"]):
+                r, c = (w["r"], w["c"] + k) if w["dir"] == "A" else (w["r"] + k, w["c"])
+                sol[f"{r},{c}"] = ch
+        nums = {f"{w['r']},{w['c']}": w["n"] for w in p["words"]}
+        out[p["id"]] = {**p, "sol": sol, "nums": nums}
+    return out
 
 
-async def api_geo_question(request: web.Request):
-    body, uid, tu = await read_ctx(request)
-    err = await access_error(request, uid, cached=True)
-    if err:
-        return web.json_response(err)
-    row = db.execute("SELECT * FROM geo_current WHERE user_id=?", (uid,)).fetchone()
-    # javob berilmagan savol saqlanadi: qayta ochib, osonrog'ini tanlab bo'lmaydi
-    if row and row["code"] in geo.COUNTRIES:
-        code, options = row["code"], json.loads(row["options"])
-    else:
-        recent = {r["code"] for r in db.execute(
-            "SELECT code FROM geo_answers WHERE user_id=? ORDER BY id DESC LIMIT 60", (uid,))}
-        code, options = geo.pick(recent)
-        db.execute("INSERT OR REPLACE INTO geo_current(user_id, code, options) VALUES(?,?,?)",
-                   (uid, code, json.dumps(options)))
-        db.commit()
-    name, _, region, lat, lng = geo.COUNTRIES[code]
-    # to'g'ri javob brauzerga yuborilmaydi
-    return web.json_response({"ok": True, "code": code, "name": name, "region": region,
-                              "lat": lat, "lng": lng, "options": options, "stats": geo_stats(uid)})
+CW = load_crosswords()
 
 
-async def api_geo_answer(request: web.Request):
-    body, uid, tu = await read_ctx(request)
-    err = await access_error(request, uid, cached=True)
-    if err:
-        return web.json_response(err)
-    row = db.execute("SELECT * FROM geo_current WHERE user_id=?", (uid,)).fetchone()
-    if not row or row["code"] != body.get("code") or row["code"] not in geo.COUNTRIES:
-        return web.json_response({"ok": False, "error": "stale"})
-    capital = geo.COUNTRIES[row["code"]][1]
-    correct = body.get("answer") == capital
-    db.execute("DELETE FROM geo_current WHERE user_id=?", (uid,))
-    db.execute("INSERT INTO geo_answers(user_id, code, correct, ts) VALUES(?,?,?,?)",
-               (uid, row["code"], int(correct), now_iso()))
+def cw_unlocked(pid: int) -> bool:
+    day = today_day()
+    return day >= pid or day > TOTAL_DAYS
+
+
+def cw_row(uid, pid):
+    return db.execute("SELECT * FROM cw_progress WHERE user_id=? AND cw_id=?", (uid, pid)).fetchone()
+
+
+def cw_store(uid, pid, letters, hints=None, solved=None, coin=None):
+    row = cw_row(uid, pid)
+    h = row["hints"] if row else 0
+    sv = row["solved"] if row else 0
+    cn = row["coin_awarded"] if row else 0
+    db.execute(
+        "INSERT INTO cw_progress(user_id, cw_id, letters, hints, solved, coin_awarded, updated_at) "
+        "VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id, cw_id) DO UPDATE SET letters=excluded.letters, "
+        "hints=excluded.hints, solved=excluded.solved, coin_awarded=excluded.coin_awarded, "
+        "updated_at=excluded.updated_at",
+        (uid, pid, json.dumps(letters, ensure_ascii=False), h if hints is None else hints,
+         sv if solved is None else solved, cn if coin is None else coin, now_iso()))
     db.commit()
+
+
+def cw_clean(puzzle, letters) -> dict:
+    out = {}
+    if isinstance(letters, dict):
+        for k, v in letters.items():
+            if k in puzzle["sol"] and isinstance(v, str) and len(v) == 1 and v.upper() in CW_ALPHABET:
+                out[k] = v.upper()
+    return out
+
+
+def cw_finish(uid, pid, puzzle, letters):
+    """Hammasi to'g'ri to'ldirilgan bo'lsa, krossvordni yechilgan deb belgilaydi."""
+    wrong = [k for k, v in letters.items() if puzzle["sol"][k] != v]
+    complete = len(letters) == len(puzzle["sol"]) and not wrong
     gained = 0
-    if correct and geo_stats(uid)["today_coins"] < GEO_DAILY_LIMIT:
-        add_coins(uid, COIN_GEO, "geo")
-        gained = COIN_GEO
-    return web.json_response({"ok": True, "correct": correct, "right_answer": capital,
-                              "gained": gained, "stats": geo_stats(uid)})
+    row = cw_row(uid, pid)
+    if complete:
+        coin = row["coin_awarded"] if row else 0
+        if not coin:
+            add_coins(uid, COIN_CROSSWORD, "crossword")
+            gained = COIN_CROSSWORD
+            coin = 1
+        cw_store(uid, pid, letters, solved=1, coin=coin)
+    return wrong, complete, gained
+
+
+def cw_layout(puzzle):
+    cells = sorted(([int(k.split(",")[0]), int(k.split(",")[1]), puzzle["nums"].get(k, 0)]
+                    for k in puzzle["sol"]))
+    words = [{"n": w["n"], "dir": w["dir"], "r": w["r"], "c": w["c"], "len": w["len"], "clue": w["clue"]}
+             for w in puzzle["words"]]
+    return {"id": puzzle["id"], "title": puzzle["title"], "rows": puzzle["rows"],
+            "cols": puzzle["cols"], "cells": cells, "words": words}
+
+
+async def cw_ctx(request: web.Request):
+    body, uid, tu = await read_ctx(request)
+    err = await access_error(request, uid, cached=True)
+    return body, uid, err
+
+
+def cw_pick(body, uid):
+    try:
+        pid = int(body.get("id"))
+    except (TypeError, ValueError):
+        return None, {"ok": False, "error": "not_found", "message": "Krossvord topilmadi."}
+    puzzle = CW.get(pid)
+    if not puzzle:
+        return None, {"ok": False, "error": "not_found", "message": "Krossvord topilmadi."}
+    if not cw_unlocked(pid):
+        return None, {"ok": False, "error": "locked",
+                      "message": f"Bu krossvord {pid}-kuni ochiladi."}
+    return puzzle, None
+
+
+async def api_cw_list(request: web.Request):
+    body, uid, err = await cw_ctx(request)
+    if err:
+        return web.json_response(err)
+    items = []
+    for pid, p in sorted(CW.items()):
+        row = cw_row(uid, pid)
+        letters = json.loads(row["letters"]) if row else {}
+        items.append({"id": pid, "title": p["title"], "words": len(p["words"]),
+                      "unlocked": cw_unlocked(pid), "solved": bool(row and row["solved"]),
+                      "filled": len(letters), "total": len(p["sol"])})
+    return web.json_response({"ok": True, "items": items})
+
+
+async def api_cw_get(request: web.Request):
+    body, uid, err = await cw_ctx(request)
+    if err:
+        return web.json_response(err)
+    puzzle, perr = cw_pick(body, uid)
+    if perr:
+        return web.json_response(perr)
+    row = cw_row(uid, puzzle["id"])
+    solved = bool(row and row["solved"])
+    letters = dict(puzzle["sol"]) if solved else (json.loads(row["letters"]) if row else {})
+    hints = row["hints"] if row else 0
+    return web.json_response({"ok": True, **cw_layout(puzzle), "letters": letters, "solved": solved,
+                              "hints_left": max(0, CW_MAX_HINTS - hints),
+                              "coin": COIN_CROSSWORD})
+
+
+async def api_cw_save(request: web.Request):
+    body, uid, err = await cw_ctx(request)
+    if err:
+        return web.json_response(err)
+    puzzle, perr = cw_pick(body, uid)
+    if perr:
+        return web.json_response(perr)
+    row = cw_row(uid, puzzle["id"])
+    if row and row["solved"]:
+        return web.json_response({"ok": True})
+    cw_store(uid, puzzle["id"], cw_clean(puzzle, body.get("letters")))
+    return web.json_response({"ok": True})
+
+
+async def api_cw_check(request: web.Request):
+    body, uid, err = await cw_ctx(request)
+    if err:
+        return web.json_response(err)
+    puzzle, perr = cw_pick(body, uid)
+    if perr:
+        return web.json_response(perr)
+    row = cw_row(uid, puzzle["id"])
+    if row and row["solved"]:
+        return web.json_response({"ok": True, "wrong": [], "complete": True, "gained": 0})
+    letters = cw_clean(puzzle, body.get("letters"))
+    cw_store(uid, puzzle["id"], letters)
+    wrong, complete, gained = cw_finish(uid, puzzle["id"], puzzle, letters)
+    return web.json_response({"ok": True, "wrong": wrong, "complete": complete, "gained": gained,
+                              "filled": len(letters), "total": len(puzzle["sol"])})
+
+
+async def api_cw_hint(request: web.Request):
+    body, uid, err = await cw_ctx(request)
+    if err:
+        return web.json_response(err)
+    puzzle, perr = cw_pick(body, uid)
+    if perr:
+        return web.json_response(perr)
+    cell = str(body.get("cell", ""))
+    row = cw_row(uid, puzzle["id"])
+    if cell not in puzzle["sol"] or (row and row["solved"]):
+        return web.json_response({"ok": False, "error": "bad_cell"})
+    hints = row["hints"] if row else 0
+    if hints >= CW_MAX_HINTS:
+        return web.json_response({"ok": False, "error": "no_hints",
+                                  "message": "Bu krossvordda harf ochish tugadi."})
+    letters = cw_clean(puzzle, body.get("letters"))
+    letters[cell] = puzzle["sol"][cell]
+    cw_store(uid, puzzle["id"], letters, hints=hints + 1)
+    wrong, complete, gained = cw_finish(uid, puzzle["id"], puzzle, letters)
+    return web.json_response({"ok": True, "cell": cell, "letter": puzzle["sol"][cell],
+                              "hints_left": CW_MAX_HINTS - hints - 1, "wrong": wrong,
+                              "complete": complete, "gained": gained})
 
 
 def build_web_app(bot) -> web.Application:
@@ -947,9 +1074,6 @@ def build_web_app(bot) -> web.Application:
     app.router.add_get("/", handle_index)
     app.router.add_get("/health", handle_health)
     app.router.add_get("/logo", handle_logo)
-    app.router.add_get("/world.json", handle_world)
-    app.router.add_post("/api/geo/question", api_geo_question)
-    app.router.add_post("/api/geo/answer", api_geo_answer)
     app.router.add_post("/api/me", api_me)
     app.router.add_post("/api/register", api_register)
     app.router.add_post("/api/question", api_question)
@@ -959,6 +1083,9 @@ def build_web_app(bot) -> web.Application:
     app.router.add_post("/api/game/new", api_game_new)
     app.router.add_post("/api/game/move", api_game_move)
     app.router.add_post("/api/game/resign", api_game_resign)
+    for name, fn in (("list", api_cw_list), ("get", api_cw_get), ("save", api_cw_save),
+                     ("check", api_cw_check), ("hint", api_cw_hint)):
+        app.router.add_post(f"/api/cw/{name}", fn)
     for name, fn in (("active", api_pvp_active), ("find", api_pvp_find), ("cancel", api_pvp_cancel),
                      ("invite", api_pvp_invite), ("join", api_pvp_join), ("state", api_pvp_state),
                      ("move", api_pvp_move), ("resign", api_pvp_resign)):
