@@ -26,6 +26,7 @@ from aiogram import Bot, Dispatcher, Router
 from aiogram.enums import ChatMemberStatus
 from aiogram.filters import Command, CommandObject, CommandStart
 import games as game_logic
+import geo
 from aiogram.types import (
     BufferedInputFile, InlineKeyboardButton, InlineKeyboardMarkup,
     MenuButtonWebApp, Message, WebAppInfo,
@@ -52,8 +53,11 @@ COIN_GAME_WIN = 1     # shaxmat/shashkada har bir g'alaba uchun
 COIN_CROSSWORD = 1    # yechilgan krossvord uchun
 CW_MAX_HINTS = 3      # har bir krossvordda harf ochish soni
 CW_PATH = Path(os.getenv("CW_PATH") or Path(__file__).with_name("crosswords.json"))
+COIN_GEO = 1          # poytaxtni to'g'ri topgani uchun
+GEO_DAILY_LIMIT = 10  # bir kunda shu o'yindan ko'pi bilan shuncha tanga
 TOP_PAGE = 20
 INDEX_HTML = Path(__file__).with_name("index.html")
+WORLD_JSON = Path(__file__).with_name("world.json")   # globus xaritasi
 
 logging.basicConfig(level=logging.INFO)
 router = Router()
@@ -160,6 +164,10 @@ CREATE TABLE IF NOT EXISTS pvp_games(
     coin_awarded INTEGER DEFAULT 0, created_ts REAL, last_move_ts REAL,
     created_at TEXT, updated_at TEXT);
 CREATE INDEX IF NOT EXISTS idx_pvp_status ON pvp_games(status, white_id, black_id);
+CREATE TABLE IF NOT EXISTS geo_answers(
+    id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, code TEXT, correct INTEGER, ts TEXT);
+CREATE INDEX IF NOT EXISTS idx_geo_user ON geo_answers(user_id, ts);
+CREATE TABLE IF NOT EXISTS geo_current(user_id INTEGER PRIMARY KEY, code TEXT, options TEXT);
 CREATE TABLE IF NOT EXISTS cw_progress(
     user_id INTEGER, cw_id INTEGER, letters TEXT DEFAULT '{}', hints INTEGER DEFAULT 0,
     solved INTEGER DEFAULT 0, coin_awarded INTEGER DEFAULT 0, updated_at TEXT,
@@ -1068,12 +1076,73 @@ async def api_cw_hint(request: web.Request):
                               "complete": complete, "gained": gained})
 
 
+# ------------------------------------------------------------ POYTAXTNI TOP
+async def handle_world(request: web.Request):
+    return web.FileResponse(WORLD_JSON, headers={"Cache-Control": "public, max-age=86400"})
+
+
+def geo_stats(uid: int) -> dict:
+    today = datetime.now(TZ).date().isoformat()
+    coins = db.execute("SELECT COALESCE(SUM(amount),0) FROM ledger WHERE user_id=? AND reason='geo' "
+                       "AND ts>=?", (uid, today)).fetchone()[0]
+    right = db.execute("SELECT COALESCE(SUM(correct),0) FROM geo_answers WHERE user_id=?",
+                       (uid,)).fetchone()[0]
+    return {"today_coins": coins, "limit": GEO_DAILY_LIMIT, "right": right, "coins": total_coins(uid)}
+
+
+async def api_geo_question(request: web.Request):
+    body, uid, tu = await read_ctx(request)
+    err = await access_error(request, uid, cached=True)
+    if err:
+        return web.json_response(err)
+    row = db.execute("SELECT * FROM geo_current WHERE user_id=?", (uid,)).fetchone()
+    # javob berilmagan savol saqlanadi: qayta ochib, osonrog'ini tanlab bo'lmaydi
+    if row and row["code"] in geo.COUNTRIES:
+        code, options = row["code"], json.loads(row["options"])
+    else:
+        recent = {r["code"] for r in db.execute(
+            "SELECT code FROM geo_answers WHERE user_id=? ORDER BY id DESC LIMIT 60", (uid,))}
+        code, options = geo.pick(recent)
+        db.execute("INSERT OR REPLACE INTO geo_current(user_id, code, options) VALUES(?,?,?)",
+                   (uid, code, json.dumps(options)))
+        db.commit()
+    name, _, region, lat, lng = geo.COUNTRIES[code]
+    # to'g'ri javob brauzerga yuborilmaydi
+    return web.json_response({"ok": True, "code": code, "name": name, "region": region,
+                              "lat": lat, "lng": lng, "options": options, "stats": geo_stats(uid)})
+
+
+async def api_geo_answer(request: web.Request):
+    body, uid, tu = await read_ctx(request)
+    err = await access_error(request, uid, cached=True)
+    if err:
+        return web.json_response(err)
+    row = db.execute("SELECT * FROM geo_current WHERE user_id=?", (uid,)).fetchone()
+    if not row or row["code"] != body.get("code") or row["code"] not in geo.COUNTRIES:
+        return web.json_response({"ok": False, "error": "stale"})
+    capital = geo.COUNTRIES[row["code"]][1]
+    correct = body.get("answer") == capital
+    db.execute("DELETE FROM geo_current WHERE user_id=?", (uid,))
+    db.execute("INSERT INTO geo_answers(user_id, code, correct, ts) VALUES(?,?,?,?)",
+               (uid, row["code"], int(correct), now_iso()))
+    db.commit()
+    gained = 0
+    if correct and geo_stats(uid)["today_coins"] < GEO_DAILY_LIMIT:
+        add_coins(uid, COIN_GEO, "geo")
+        gained = COIN_GEO
+    return web.json_response({"ok": True, "correct": correct, "right_answer": capital,
+                              "gained": gained, "stats": geo_stats(uid)})
+
+
 def build_web_app(bot) -> web.Application:
     app = web.Application()
     app["bot"] = bot
     app.router.add_get("/", handle_index)
     app.router.add_get("/health", handle_health)
     app.router.add_get("/logo", handle_logo)
+    app.router.add_get("/world.json", handle_world)
+    app.router.add_post("/api/geo/question", api_geo_question)
+    app.router.add_post("/api/geo/answer", api_geo_answer)
     app.router.add_post("/api/me", api_me)
     app.router.add_post("/api/register", api_register)
     app.router.add_post("/api/question", api_question)
