@@ -52,6 +52,9 @@ COIN_REFERRAL = 5     # do'st taklif qilgani uchun
 COIN_GAME_WIN = 1     # shaxmat/shashkada har bir g'alaba uchun
 COIN_CROSSWORD = 1    # yechilgan krossvord uchun
 CW_MAX_HINTS = 3      # har bir krossvordda harf ochish soni
+COIN_MANTIQ = 2       # mantiqiy savolga har bir to'g'ri javob uchun
+MQ_PER_DAY = 10       # kuniga nechta mantiqiy savol
+MQ_PATH = Path(os.getenv("MQ_PATH") or Path(__file__).with_name("mantiq.json"))
 CW_PATH = Path(os.getenv("CW_PATH") or Path(__file__).with_name("crosswords.json"))
 COIN_GEO = 1          # poytaxtni to'g'ri topgani uchun
 GEO_DAILY_LIMIT = 10  # bir kunda shu o'yindan ko'pi bilan shuncha tanga
@@ -168,6 +171,10 @@ CREATE TABLE IF NOT EXISTS geo_answers(
     id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, code TEXT, correct INTEGER, ts TEXT);
 CREATE INDEX IF NOT EXISTS idx_geo_user ON geo_answers(user_id, ts);
 CREATE TABLE IF NOT EXISTS geo_current(user_id INTEGER PRIMARY KEY, code TEXT, options TEXT);
+CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS mq_answers(
+    user_id INTEGER, qid INTEGER, day INTEGER, choice INTEGER, correct INTEGER, ts TEXT,
+    PRIMARY KEY(user_id, qid));
 CREATE TABLE IF NOT EXISTS cw_progress(
     user_id INTEGER, cw_id INTEGER, letters TEXT DEFAULT '{}', hints INTEGER DEFAULT 0,
     solved INTEGER DEFAULT 0, coin_awarded INTEGER DEFAULT 0, updated_at TEXT,
@@ -298,6 +305,7 @@ def build_state(uid: int, tu: dict) -> dict:
     else:
         streak = 0
     invited = db.execute("SELECT COUNT(*) FROM referrals WHERE inviter_id=?", (uid,)).fetchone()[0]
+    mq = mq_progress(uid)
     return {
         "ok": True, "uid": uid, "bot_username": BOT_USERNAME,
         "registered": bool(u and u["registered"]),
@@ -308,6 +316,8 @@ def build_state(uid: int, tu: dict) -> dict:
         "start_date": START_DATE.strftime("%d.%m.%Y"),
         "today_total": t_total, "today_answered": t_ans, "done_today": done_today,
         "streak": streak, "invited": invited,
+        "mq_total": mq["total"], "mq_answered": mq["answered"], "mq_state": mq_status(mq["day"]),
+        "mq_coin": COIN_MANTIQ, "mq_start": MQ_START.strftime("%d.%m.%Y"),
         "game_wins": db.execute("SELECT COUNT(*) FROM games WHERE user_id=? AND status='win'",
                                 (uid,)).fetchone()[0]
         + db.execute("SELECT COUNT(*) FROM pvp_games WHERE coin_awarded=1 AND status='finished' AND "
@@ -1128,6 +1138,115 @@ async def api_geo_answer(request: web.Request):
                               "gained": gained, "stats": geo_stats(uid)})
 
 
+# ------------------------------------------------------------ MANTIQIY SAVOLLAR
+def load_mantiq():
+    if not MQ_PATH.exists():
+        logging.warning("mantiq.json topilmadi: mantiqiy savollar o'chirilgan")
+        return []
+    return json.loads(MQ_PATH.read_text(encoding="utf-8"))
+
+
+MQ = load_mantiq()
+MQ_DAYS: dict[int, list[int]] = {}
+for _i in range(len(MQ)):
+    MQ_DAYS.setdefault(_i // MQ_PER_DAY + 1, []).append(_i)
+
+
+def mq_start_date() -> date:
+    """Mantiqiy savollar 1-kuni: MQ_START_DATE berilsa shu sana, aks holda birinchi ishga tushgan kun."""
+    env = os.getenv("MQ_START_DATE")
+    if env:
+        return date.fromisoformat(env)
+    row = db.execute("SELECT v FROM meta WHERE k='mq_start'").fetchone()
+    if row:
+        return date.fromisoformat(row[0])
+    d = datetime.now(TZ).date()
+    db.execute("INSERT INTO meta(k, v) VALUES('mq_start', ?)", (d.isoformat(),))
+    db.commit()
+    return d
+
+
+MQ_START = mq_start_date()
+MQ_LAST_DAY = max(MQ_DAYS) if MQ_DAYS else 0
+
+
+def mq_day() -> int:
+    return (datetime.now(TZ).date() - MQ_START).days + 1
+
+
+def mq_status(day: int) -> str:
+    if day < 1:
+        return "not_started"
+    if day > MQ_LAST_DAY:
+        return "finished"
+    return "ok" if MQ_DAYS.get(day) else "no_questions"
+
+
+def mq_options(uid: int, qid: int):
+    """Variantlar tartibi har bir o'quvchi uchun har xil, lekin doim bir xil (soxtalashtirib bo'lmaydi)."""
+    q = MQ[qid]
+    opts = [q["a"], *q["w"]]
+    random.Random(f"mq:{uid}:{qid}").shuffle(opts)
+    return opts
+
+
+def mq_progress(uid: int):
+    day = mq_day()
+    qids = MQ_DAYS.get(day, []) if 1 <= day <= MQ_LAST_DAY else []
+    rows = db.execute("SELECT qid, correct FROM mq_answers WHERE user_id=? AND day=?", (uid, day)).fetchall()
+    return {"day": day, "total": len(qids), "answered": len(rows),
+            "correct": sum(r["correct"] for r in rows), "qids": qids,
+            "done_ids": {r["qid"] for r in rows}}
+
+
+async def api_mq_state(request: web.Request):
+    body, uid, err = await cw_ctx(request)
+    if err:
+        return web.json_response(err)
+    p = mq_progress(uid)
+    day = p["day"]
+    base = {"ok": True, "day": day, "coin": COIN_MANTIQ, "start_date": MQ_START.strftime("%d.%m.%Y")}
+    status = mq_status(day)
+    if status != "ok":
+        return web.json_response({**base, "state": status})
+    pending = [q for q in p["qids"] if q not in p["done_ids"]]
+    if not pending:
+        return web.json_response({**base, "state": "done", "total": p["total"],
+                                  "correct": p["correct"], "coins": p["correct"] * COIN_MANTIQ})
+    qid = pending[0]
+    return web.json_response({**base, "state": "question", "qid": qid, "idx": p["answered"] + 1,
+                              "total": p["total"], "text": MQ[qid]["q"], "options": mq_options(uid, qid)})
+
+
+async def api_mq_answer(request: web.Request):
+    body, uid, err = await cw_ctx(request)
+    if err:
+        return web.json_response(err)
+    try:
+        qid, choice = int(body.get("qid")), int(body.get("choice"))
+    except (TypeError, ValueError):
+        return web.json_response({"ok": False, "error": "bad_request"})
+    p = mq_progress(uid)
+    pending = [q for q in p["qids"] if q not in p["done_ids"]]
+    if not pending or pending[0] != qid:
+        return web.json_response({"ok": False, "error": "stale"})
+    opts = mq_options(uid, qid)
+    if not 0 <= choice < len(opts):
+        return web.json_response({"ok": False, "error": "bad_request"})
+    q = MQ[qid]
+    ok = opts[choice] == q["a"]
+    cur = db.execute("INSERT OR IGNORE INTO mq_answers(user_id, qid, day, choice, correct, ts) VALUES(?,?,?,?,?,?)",
+                     (uid, qid, p["day"], choice, int(ok), now_iso()))
+    db.commit()
+    if cur.rowcount == 0:
+        return web.json_response({"ok": False, "error": "stale"})
+    if ok:
+        add_coins(uid, COIN_MANTIQ, "logic", p["day"])
+    return web.json_response({"ok": True, "correct": ok, "gained": COIN_MANTIQ if ok else 0,
+                              "right_index": opts.index(q["a"]), "note": q.get("i", ""),
+                              "day_complete": len(pending) == 1})
+
+
 def build_web_app(bot) -> web.Application:
     app = web.Application()
     app["bot"] = bot
@@ -1148,6 +1267,8 @@ def build_web_app(bot) -> web.Application:
     app.router.add_post("/api/game/new", api_game_new)
     app.router.add_post("/api/game/move", api_game_move)
     app.router.add_post("/api/game/resign", api_game_resign)
+    app.router.add_post("/api/mq/state", api_mq_state)
+    app.router.add_post("/api/mq/answer", api_mq_answer)
     for name, fn in (("list", api_cw_list), ("get", api_cw_get), ("save", api_cw_save),
                      ("check", api_cw_check), ("hint", api_cw_hint)):
         app.router.add_post(f"/api/cw/{name}", fn)

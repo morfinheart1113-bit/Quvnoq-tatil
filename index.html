@@ -198,6 +198,14 @@ nav button.on{color:#fff;font-weight:700;background:linear-gradient(135deg,rgba(
 .cwcl b{color:var(--gold)}
 .cwcl.on{background:rgba(139,123,255,.25);border-radius:10px}
 .cwcl.fin{opacity:.55}
+/* ---------- Mantiqiy savollar */
+.opt{display:block;width:100%;text-align:left;padding:14px 16px;margin-top:10px;border-radius:16px;border:1.5px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.1);color:#fff;font-size:16.5px;line-height:1.35;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.opt b{color:var(--gold);margin-right:4px}
+.opt:active{background:rgba(139,123,255,.35)}
+.opt.ok{background:rgba(46,230,166,.24);border-color:var(--good)}
+.opt.bad{background:rgba(255,107,129,.22);border-color:var(--bad)}
+.opt:disabled{opacity:1}
 </style>
 </head>
 <body>
@@ -383,6 +391,9 @@ function renderHome() {
     <div class="card row between"><div><b>♟️ Shaxmat va shashka</b>
       <div class="muted small">Har g'alaba: +1 🪙 · G'alabalar: ${m.game_wins}</div></div>
       <button class="btn ghost" style="width:auto;padding:11px 16px" onclick="go('games')">O'ynash</button></div>
+    <div class="card row between"><div><b>🧠 Mantiqiy savollar</b>
+      <div class="muted small">${m.mq_total ? "Bugun: " + m.mq_answered + "/" + m.mq_total + " · " : ""}To'g'ri javob: +${m.mq_coin} 🪙</div></div>
+      <button class="btn ghost" style="width:auto;padding:11px 16px" onclick="openMq()">${m.mq_total && m.mq_answered >= m.mq_total ? "Natija" : "Yechish"}</button></div>
     <div class="card"><div class="title">Qoidalar</div>
       <ul class="steps">
         <li>${m.total_days} kun davomida har kuni savollar beriladi.</li>
@@ -540,7 +551,7 @@ async function renderGames() {
   stopTimers(); spinner();
   let a, b, p, cwl;
   try {
-    [a, b, p, cwl] = await Promise.all([api("/api/game/state", {kind: "chess"}), api("/api/game/state", {kind: "checkers"}), api("/api/pvp/active"), api("/api/cw/list")]);
+    [a, b, p, cwl] = await Promise.all([api("/api/game/state", {kind: "chess"}), api("/api/game/state", {kind: "checkers"}), api("/api/pvp/active"), api("/api/cw/list"), refreshMe()]);
   } catch (e) { return fatal(); }
   if (!a.ok) return handleErr(a);
   GACT = {chess: a.game, checkers: b.game};
@@ -565,6 +576,15 @@ async function renderGames() {
       <p class="muted small">${GK[PACT.kind].name} taklifi yuborilgan. Do'stingiz qo'shilishini kuting.</p><div style="height:10px"></div>
       <button class="btn ghost" data-act="pvp-waiting">Havolani ko'rsatish</button></div>`;
   }
+  let mqBtn;
+  if (ME.mq_state === "not_started") mqBtn = `<button class="btn" disabled>⏳ ${esc(ME.mq_start)} da boshlanadi</button>`;
+  else if (ME.mq_state === "finished") mqBtn = `<button class="btn" disabled>🏁 Barcha savollar yechildi</button>`;
+  else if (!ME.mq_total) mqBtn = `<button class="btn" disabled>Bugun savol yo'q</button>`;
+  else if (ME.mq_answered >= ME.mq_total) mqBtn = `<button class="btn good" data-mq="1">✅ Bugun yechildi (${ME.mq_answered}/${ME.mq_total}) · natija</button>`;
+  else mqBtn = `<button class="btn" data-mq="1">${ME.mq_answered ? "Davom etish (" + ME.mq_answered + "/" + ME.mq_total + ")" : "Boshlash"}</button>`;
+  const mqCard = `<div class="card"><div class="row"><div style="font-size:38px">🧠</div>
+      <div><div class="title" style="margin:0">Mantiqiy savollar</div><div class="muted small">Har kuni 10 ta savol · to'g'ri javob +${ME.mq_coin} 🪙</div></div></div>
+      <div style="height:12px"></div>${mqBtn}</div>`;
   const cwDone = cwl && cwl.ok ? cwl.items.filter(x => x.solved).length : 0;
   const cwCard = cwl && cwl.ok && cwl.items.length ? `<div class="card"><div class="title">🧩 Krossvord</div>
       <p class="muted small">7–9-sinflar uchun. Har kuni yangisi ochiladi. Yechilgan krossvord: <b>+1 🪙</b> · Yechildi: ${cwDone}/${cwl.items.length}</p>
@@ -573,6 +593,7 @@ async function renderGames() {
       <p>Har bir g'alaba uchun <b>+1 🪙</b></p>
       <span class="pill">🏆 G'alabalar: ${ME.game_wins}</span></div>
     ${live}
+    ${mqCard}
     ${cwCard}
     <div class="card"><div class="title">🌍 Poytaxtni top</div>
       <p class="muted small">Bayroq va globus · har to'g'ri javob +1 🪙</p><div style="height:12px"></div>
@@ -588,6 +609,7 @@ async function renderGames() {
     LV[el.dataset.k] = +el.dataset.l;
     app.querySelectorAll(`.seg[data-k="${el.dataset.k}"]`).forEach(x => x.classList.toggle("on", x === el));
   });
+  app.querySelectorAll("[data-mq]").forEach(el => el.onclick = openMq);
   app.querySelectorAll("[data-cw]").forEach(el => el.onclick = () => {
     const it = cwl.items.find(x => x.id === +el.dataset.cw);
     if (!it.unlocked) { toast("Bu krossvord " + it.id + "-kuni ochiladi 🔒"); return; }
@@ -1134,6 +1156,60 @@ async function renderGeo() {
     document.getElementById("nx").onclick = renderGeo;
     document.getElementById("nx").scrollIntoView({block: "nearest", behavior: "smooth"});
     refreshMe().catch(() => {});
+  });
+}
+
+/* ------------------------------------------------- MANTIQIY SAVOLLAR */
+async function openMq() {
+  stopTimers(); spinner();
+  let r;
+  try { r = await api("/api/mq/state"); } catch (e) { return fatal(); }
+  if (!r.ok) return handleErr(r);
+  drawMq(r);
+}
+function drawMq(r) {
+  TAB = "games"; setNav(true);
+  const head = `<div class="row between" style="margin-bottom:10px"><b>🧠 Mantiqiy savollar</b>
+    <button class="seg" style="flex:none;padding:7px 12px" id="mqback">← Orqaga</button></div>`;
+  const back = () => { const b = document.getElementById("mqback"); if (b) b.onclick = renderGames; };
+  if (r.state !== "question") {
+    let body;
+    if (r.state === "not_started") body = msgCard("⏳", "Tanlov hali boshlanmadi", "Mantiqiy savollar " + r.start_date + " sanada ochiladi.");
+    else if (r.state === "finished") body = msgCard("🏁", "Mantiqiy savollar tugadi", "Barcha kunlarning savollari yechildi. Natijalarni reytingdan ko'ring.");
+    else if (r.state === "no_questions") body = msgCard("🕓", "Bugun savol yo'q", "Ertaga qaytib keling.");
+    else body = `<div class="card center"><div class="big">🎉</div><div class="title">Bugungi savollar tugadi!</div>
+      <p style="font-size:20px;margin:8px 0"><b>${r.correct}/${r.total}</b> to'g'ri javob</p>
+      <p class="muted">Jami: +${r.coins} 🪙</p><br>
+      <button class="btn" id="mqtop">🏆 Reytingni ko'rish</button><div style="height:8px"></div>
+      <button class="btn ghost" id="mqhome">Asosiy sahifa</button></div>`;
+    app.innerHTML = head + body; back();
+    const t = document.getElementById("mqtop"); if (t) t.onclick = () => go("top");
+    const h = document.getElementById("mqhome"); if (h) h.onclick = () => go("home");
+    return;
+  }
+  const pct = Math.round(100 * (r.idx - 1) / r.total);
+  app.innerHTML = head + `<div class="row between small muted" style="margin-bottom:8px"><b>${r.day}-kun</b><span>${r.idx}/${r.total}-savol</span></div>
+    <div class="bar" style="margin-bottom:14px"><i style="width:${pct}%"></i></div>
+    <div class="card"><div class="q">${esc(r.text)}</div></div>
+    <div id="mqopts">${r.options.map((o, i) => `<button class="opt" data-i="${i}"><b>${"ABCD"[i]}.</b> ${esc(o)}</button>`).join("")}</div>
+    <div id="mqres"></div>`;
+  back();
+  const btns = [...app.querySelectorAll(".opt")];
+  btns.forEach(b => b.onclick = async () => {
+    btns.forEach(x => x.disabled = true);
+    let a;
+    try { a = await api("/api/mq/answer", {qid: r.qid, choice: +b.dataset.i}); }
+    catch (e) { btns.forEach(x => x.disabled = false); return toast("Ulanishda xatolik"); }
+    if (!a.ok) return a.error === "stale" ? openMq() : handleErr(a);
+    haptic(a.correct ? "success" : "error");
+    b.classList.add(a.correct ? "ok" : "bad"); btns[a.right_index].classList.add("ok");
+    document.getElementById("mqres").innerHTML = `<div class="res ${a.correct ? "ok" : "no"}">
+      <b>${a.correct ? "✅ To'g'ri! +" + a.gained + " 🪙" : "❌ Noto'g'ri"}</b>
+      ${a.note ? `<div class="muted small" style="margin-top:8px">💡 ${esc(a.note)}</div>` : ""}</div><div style="height:12px"></div>
+      <button class="btn ${a.day_complete ? "good" : ""}" id="mqnext">${a.day_complete ? "Natijani ko'rish 🎉" : "Keyingi savol →"}</button>`;
+    document.getElementById("mqnext").onclick = openMq;
+    refreshMe().catch(() => {});
+    window.scrollTo(0, document.body.scrollHeight);
   });
 }
 

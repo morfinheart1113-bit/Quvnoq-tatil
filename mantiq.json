@@ -1,0 +1,1002 @@
+[
+ {
+  "q": "Qatorni davom ettiring: 2, 4, 8, 16, ...",
+  "a": "32",
+  "w": [
+   "24",
+   "30",
+   "36"
+  ],
+  "i": "Har bir son oldingisidan 2 marta katta: 16×2=32."
+ },
+ {
+  "q": "Qatorni davom ettiring: 1, 4, 9, 16, 25, ...",
+  "a": "36",
+  "w": [
+   "30",
+   "35",
+   "49"
+  ],
+  "i": "Bular sonlarning kvadrati: 6×6=36."
+ },
+ {
+  "q": "3, 6, 9, 12, ... qatorda 20-o'rinda qaysi son turadi?",
+  "a": "60",
+  "w": [
+   "54",
+   "63",
+   "57"
+  ],
+  "i": "Qatorda har bir son 3 ga karrali: 3×20=60."
+ },
+ {
+  "q": "Ota 40 yoshda, o'g'li 10 yoshda. Necha yildan keyin ota o'g'lidan roppa-rosa 3 marta katta bo'ladi?",
+  "a": "5 yildan keyin",
+  "w": [
+   "10 yildan keyin",
+   "15 yildan keyin",
+   "3 yildan keyin"
+  ],
+  "i": "5 yildan keyin ota 45, o'g'il 15 yoshda: 45=3×15."
+ },
+ {
+  "q": "Bugun dushanba. 100 kundan keyin qaysi kun bo'ladi?",
+  "a": "Chorshanba",
+  "w": [
+   "Seshanba",
+   "Payshanba",
+   "Dushanba"
+  ],
+  "i": "100=14×7+2. Dushanbadan 2 kun keyin chorshanba."
+ },
+ {
+  "q": "Qaysi so'z ortiqcha: olma, nok, behi, sabzi?",
+  "a": "Sabzi",
+  "w": [
+   "Olma",
+   "Nok",
+   "Behi"
+  ],
+  "i": "Olma, nok, behi — mevalar, sabzi esa sabzavot."
+ },
+ {
+  "q": "Savatda 5 ta olma bor. Siz 3 tasini oldingiz. Sizda nechta olma bor?",
+  "a": "3 ta",
+  "w": [
+   "2 ta",
+   "5 ta",
+   "8 ta"
+  ],
+  "i": "Olganingiz — o'zingizda: 3 ta."
+ },
+ {
+  "q": "Soat 3:00 ni ko'rsatganda soat va minut millari orasidagi burchak necha gradus?",
+  "a": "90°",
+  "w": [
+   "60°",
+   "180°",
+   "120°"
+  ],
+  "i": "Bir soat 30°ga teng, 3 soat — 90°."
+ },
+ {
+  "q": "1 kg paxta va 1 kg temirdan qaysi biri og'irroq?",
+  "a": "Ikkalasi teng",
+  "w": [
+   "Temir",
+   "Paxta",
+   "Aniqlab bo'lmaydi"
+  ],
+  "i": "Ikkalasi ham 1 kg og'irlikda."
+ },
+ {
+  "q": "A=1, B=2, D=4 bo'lsa, 'BAD' so'zidagi harflar qiymatlari yig'indisi nechaga teng?",
+  "a": "7",
+  "w": [
+   "6",
+   "8",
+   "9"
+  ],
+  "i": "B=2, A=1, D=4. 2+1+4=7."
+ },
+ {
+  "q": "Qatorni davom ettiring: 2, 3, 5, 8, 12, ...",
+  "a": "17",
+  "w": [
+   "16",
+   "15",
+   "18"
+  ],
+  "i": "Ayirmalar 1, 2, 3, 4 bo'lib boradi, keyingisi 5: 12+5=17."
+ },
+ {
+  "q": "Tomoni 4 sm bo'lgan kvadratning perimetri necha sm?",
+  "a": "16 sm",
+  "w": [
+   "8 sm",
+   "12 sm",
+   "20 sm"
+  ],
+  "i": "Perimetr = 4×4 = 16."
+ },
+ {
+  "q": "Qutida 3 ta qizil va 3 ta ko'k paypoq bor. Ko'zni yumib kamida nechta paypoq olsangiz, bir xil rangdagi juft bo'lishi kafolatlanadi?",
+  "a": "3 ta",
+  "w": [
+   "2 ta",
+   "4 ta",
+   "6 ta"
+  ],
+  "i": "3 ta olsangiz, ikkitasi albatta bir xil rangda bo'ladi."
+ },
+ {
+  "q": "G'isht og'irligi 1 kg va yana yarim g'isht og'irligiga teng. Bitta g'isht necha kg?",
+  "a": "2 kg",
+  "w": [
+   "1,5 kg",
+   "1 kg",
+   "3 kg"
+  ],
+  "i": "x = 1 + x/2, demak x/2 = 1 va x = 2."
+ },
+ {
+  "q": "Qatorni davom ettiring: 100, 90, 81, 73, ...",
+  "a": "66",
+  "w": [
+   "65",
+   "64",
+   "67"
+  ],
+  "i": "Ayirmalar 10, 9, 8 bo'lib kamayadi, keyingisi 7: 73−7=66."
+ },
+ {
+  "q": "Qaysi son ortiqcha: 2, 3, 5, 9, 11?",
+  "a": "9",
+  "w": [
+   "2",
+   "3",
+   "11"
+  ],
+  "i": "Qolganlari tub son, 9=3×3 esa murakkab son."
+ },
+ {
+  "q": "Ali Validan baland, Vali Sardordan baland. Eng past bo'yli kim?",
+  "a": "Sardor",
+  "w": [
+   "Ali",
+   "Vali",
+   "Aniqlab bo'lmaydi"
+  ],
+  "i": "Ali > Vali > Sardor, eng pasti Sardor."
+ },
+ {
+  "q": "2,5 soatda necha daqiqa bor?",
+  "a": "150",
+  "w": [
+   "120",
+   "130",
+   "160"
+  ],
+  "i": "2,5×60=150 daqiqa."
+ },
+ {
+  "q": "Ikki ota va ikki o'g'il 3 ta olmani teng bo'lishib yedi, har biriga bittadan tegdi. Bu qanday bo'lishi mumkin?",
+  "a": "Ular uch kishi: bobo, ota va o'g'il",
+  "w": [
+   "Olmalardan biri ikkiga bo'lingan",
+   "Ular to'rt kishi edi",
+   "Hisobda xato bor"
+  ],
+  "i": "Bobo ham ota, ota ham ota va o'g'il, o'g'il ham o'g'il: jami 3 kishi."
+ },
+ {
+  "q": "Hamma gullar chiroyli. Atirgul — gul. Demak:",
+  "a": "Atirgul chiroyli",
+  "w": [
+   "Atirgul chiroyli emas",
+   "Hamma chiroyli narsa gul",
+   "Atirgul faqat qizil bo'ladi"
+  ],
+  "i": "Barcha gullar chiroyli va atirgul gul bo'lgani uchun atirgul ham chiroyli."
+ },
+ {
+  "q": "Qatorni davom ettiring: 1, 1, 2, 3, 5, 8, 13, ...",
+  "a": "21",
+  "w": [
+   "20",
+   "18",
+   "26"
+  ],
+  "i": "Har bir son oldingi ikkitasining yig'indisi: 8+13=21."
+ },
+ {
+  "q": "10 ta qalam 5000 so'm. 4 ta qalam necha so'm?",
+  "a": "2000 so'm",
+  "w": [
+   "1500 so'm",
+   "2500 so'm",
+   "3000 so'm"
+  ],
+  "i": "Bitta qalam 500 so'm, 4 ta — 2000 so'm."
+ },
+ {
+  "q": "5 ta mashina 5 daqiqada 5 ta detal yasaydi. 100 ta mashina 100 daqiqada nechta detal yasaydi?",
+  "a": "2000",
+  "w": [
+   "100",
+   "500",
+   "20"
+  ],
+  "i": "Bitta mashina 5 daqiqada 1 ta yasaydi, 100 daqiqada 20 ta. 100 ta mashina — 2000 ta."
+ },
+ {
+  "q": "Qaysi shakl ortiqcha: kvadrat, to'g'ri to'rtburchak, uchburchak, romb?",
+  "a": "Uchburchak",
+  "w": [
+   "Kvadrat",
+   "To'g'ri to'rtburchak",
+   "Romb"
+  ],
+  "i": "Qolganlari to'rtburchaklar, uchburchakning esa 3 ta tomoni bor."
+ },
+ {
+  "q": "Uch sutkada necha soat bor?",
+  "a": "72",
+  "w": [
+   "60",
+   "48",
+   "66"
+  ],
+  "i": "3×24=72 soat."
+ },
+ {
+  "q": "Uchta ketma-ket butun sonning yig'indisi 48. Ularning eng kichigi qaysi?",
+  "a": "15",
+  "w": [
+   "14",
+   "16",
+   "17"
+  ],
+  "i": "48:3=16 — o'rtadagi son, demak sonlar 15, 16, 17."
+ },
+ {
+  "q": "Ertaga payshanba bo'lsa, kecha qaysi kun edi?",
+  "a": "Seshanba",
+  "w": [
+   "Dushanba",
+   "Chorshanba",
+   "Juma"
+  ],
+  "i": "Bugun chorshanba, kecha seshanba."
+ },
+ {
+  "q": "Zinapoya 12 pog'onali. Ali 5-pog'onada turibdi. Tepaga chiqishi uchun yana nechta pog'ona chiqishi kerak?",
+  "a": "7 ta",
+  "w": [
+   "6 ta",
+   "8 ta",
+   "5 ta"
+  ],
+  "i": "12−5=7."
+ },
+ {
+  "q": "AB va BA — ikki xonali sonlar. Ularning yig'indisi 99 bo'lsa, A+B nechaga teng?",
+  "a": "9",
+  "w": [
+   "8",
+   "11",
+   "10"
+  ],
+  "i": "10A+B+10B+A=11(A+B)=99, demak A+B=9."
+ },
+ {
+  "q": "«Barcha baliqlar suvda yashaydi. Delfin suvda yashaydi. Demak, delfin baliq.» Bu xulosa qanday?",
+  "a": "Noto'g'ri",
+  "w": [
+   "To'g'ri",
+   "Faqat ba'zan to'g'ri",
+   "Aniqlab bo'lmaydi"
+  ],
+  "i": "Suvda yashash faqat baliqlarga xos emas: delfin sutemizuvchi."
+ },
+ {
+  "q": "Qatorni davom ettiring: 1, 3, 9, 27, ...",
+  "a": "81",
+  "w": [
+   "54",
+   "36",
+   "30"
+  ],
+  "i": "Har bir son oldingisidan 3 marta katta: 27×3=81."
+ },
+ {
+  "q": "3 ta mushuk 3 ta sichqonni 3 daqiqada tutadi. 1 ta mushuk 1 ta sichqonni necha daqiqada tutadi?",
+  "a": "3 daqiqada",
+  "w": [
+   "1 daqiqada",
+   "9 daqiqada",
+   "6 daqiqada"
+  ],
+  "i": "Har bir mushuk 3 daqiqada 1 ta sichqon tutadi."
+ },
+ {
+  "q": "Savatda 12 ta tuxum bor edi. Uning uchdan bir qismi sindi. Nechta butun tuxum qoldi?",
+  "a": "8 ta",
+  "w": [
+   "4 ta",
+   "9 ta",
+   "6 ta"
+  ],
+  "i": "12:3=4 ta sindi, 12−4=8 ta qoldi."
+ },
+ {
+  "q": "Kvadratning tomoni 3 marta uzaytirilsa, uning yuzi necha marta ortadi?",
+  "a": "9 marta",
+  "w": [
+   "3 marta",
+   "6 marta",
+   "12 marta"
+  ],
+  "i": "Yangi yuz (3a)²=9a²."
+ },
+ {
+  "q": "Ikki xonali sonlar nechta?",
+  "a": "90 ta",
+  "w": [
+   "89 ta",
+   "99 ta",
+   "100 ta"
+  ],
+  "i": "10 dan 99 gacha: 99−10+1=90."
+ },
+ {
+  "q": "Eng katta bir xonali son bilan eng kichik ikki xonali sonning yig'indisi nechaga teng?",
+  "a": "19",
+  "w": [
+   "18",
+   "20",
+   "109"
+  ],
+  "i": "9+10=19."
+ },
+ {
+  "q": "«Barcha kitoblarim qiziqarli. Bu kitob qiziqarli emas.» Demak:",
+  "a": "Bu kitob meniki emas",
+  "w": [
+   "Bu kitob meniki",
+   "Hamma kitob qiziq emas",
+   "Kitoblarim qiziqarli emas"
+  ],
+  "i": "Agar kitob meniki bo'lganida, u qiziqarli bo'lardi."
+ },
+ {
+  "q": "Soat 6 marta urganda birinchi zarbdan oxirgisigacha 5 soniya o'tdi. 12 marta urishi uchun necha soniya kerak?",
+  "a": "11 soniya",
+  "w": [
+   "10 soniya",
+   "12 soniya",
+   "14 soniya"
+  ],
+  "i": "6 zarba orasida 5 ta oraliq bor, har biri 1 soniya. 12 zarba orasida 11 ta oraliq: 11 soniya."
+ },
+ {
+  "q": "Bir qadam 50 sm. 1 km masofada necha qadam bor?",
+  "a": "2000",
+  "w": [
+   "200",
+   "1000",
+   "20000"
+  ],
+  "i": "100 000 sm : 50 sm = 2000."
+ },
+ {
+  "q": "Toq son bilan juft sonning ko'paytmasi doim qanday son bo'ladi?",
+  "a": "Juft",
+  "w": [
+   "Toq",
+   "Ba'zan toq, ba'zan juft",
+   "Nol"
+  ],
+  "i": "Ko'paytuvchilardan biri juft bo'lsa, ko'paytma juft bo'ladi."
+ },
+ {
+  "q": "Qatorni davom ettiring: 3, 7, 15, 31, ...",
+  "a": "63",
+  "w": [
+   "47",
+   "62",
+   "61"
+  ],
+  "i": "Har bir son oldingisining 2 baravariga 1 qo'shilgan: 31×2+1=63."
+ },
+ {
+  "q": "Bir quvur havzani 3 soatda, ikkinchisi 6 soatda to'ldiradi. Ikkalasi birga ochilsa, havza necha soatda to'ladi?",
+  "a": "2 soatda",
+  "w": [
+   "4,5 soatda",
+   "3 soatda",
+   "1 soatda"
+  ],
+  "i": "1/3+1/6=1/2, demak havza 2 soatda to'ladi."
+ },
+ {
+  "q": "Ikki sonning yig'indisi 20, ayirmasi 4. Kattasi nechaga teng?",
+  "a": "12",
+  "w": [
+   "10",
+   "16",
+   "14"
+  ],
+  "i": "(20+4):2=12, kichigi 8."
+ },
+ {
+  "q": "Bir yilning nechta oyida 28 kun bor?",
+  "a": "Hammasida (12 ta oyda)",
+  "w": [
+   "Faqat fevralda",
+   "2 ta oyda",
+   "Hech qaysisida"
+  ],
+  "i": "Har bir oyda kamida 28 kun bor."
+ },
+ {
+  "q": "Qaysi son ortiqcha: 16, 25, 36, 48, 49?",
+  "a": "48",
+  "w": [
+   "16",
+   "25",
+   "49"
+  ],
+  "i": "Qolganlari to'la kvadrat sonlar (4², 5², 6², 7²)."
+ },
+ {
+  "q": "1 dan 100 gacha bo'lgan sonlarni yozishda 9 raqami necha marta uchraydi?",
+  "a": "20 marta",
+  "w": [
+   "19 marta",
+   "11 marta",
+   "10 marta"
+  ],
+  "i": "Birlar xonasida 10 marta (9, 19, ..., 99) va o'nlar xonasida 10 marta (90–99)."
+ },
+ {
+  "q": "Sinfda 30 o'quvchi bor, ulardan 18 tasi qiz. O'g'il bolalar qizlardan nechta kam?",
+  "a": "6 ta",
+  "w": [
+   "12 ta",
+   "8 ta",
+   "18 ta"
+  ],
+  "i": "O'g'il bolalar 12 ta, 18−12=6."
+ },
+ {
+  "q": "Mashina soatiga 60 km tezlik bilan yursa, 90 km ni necha daqiqada bosib o'tadi?",
+  "a": "90 daqiqada",
+  "w": [
+   "60 daqiqada",
+   "120 daqiqada",
+   "45 daqiqada"
+  ],
+  "i": "90:60=1,5 soat, ya'ni 90 daqiqa."
+ },
+ {
+  "q": "Aziz Bobur dan baland, Bobur Davron dan baland, Davron Eldor dan baland. Eng balanddan boshlab sanalganda 3-o'rinda kim turadi?",
+  "a": "Davron",
+  "w": [
+   "Bobur",
+   "Eldor",
+   "Aziz"
+  ],
+  "i": "Tartib: Aziz, Bobur, Davron, Eldor."
+ },
+ {
+  "q": "To'rtta ketma-ket juft sonning yig'indisi 60. Ulardan eng kattasi qaysi?",
+  "a": "18",
+  "w": [
+   "16",
+   "20",
+   "14"
+  ],
+  "i": "Sonlar 12, 14, 16, 18: yig'indisi 60."
+ },
+ {
+  "q": "Qatorni davom ettiring: 2, 6, 12, 20, 30, ...",
+  "a": "42",
+  "w": [
+   "40",
+   "36",
+   "44"
+  ],
+  "i": "Ayirmalar 4, 6, 8, 10 bo'lib boradi, keyingisi 12: 30+12=42."
+ },
+ {
+  "q": "5 ta bola 5 ta olmani 5 daqiqada yeydi. 10 ta bola 10 ta olmani necha daqiqada yeydi?",
+  "a": "5 daqiqada",
+  "w": [
+   "10 daqiqada",
+   "2 daqiqada",
+   "1 daqiqada"
+  ],
+  "i": "Har bir bola 5 daqiqada 1 ta olma yeydi."
+ },
+ {
+  "q": "To'g'ri to'rtburchakning uzunligi 8 sm, eni 3 sm. Uning yuzi necha kv.sm?",
+  "a": "24 kv.sm",
+  "w": [
+   "11 kv.sm",
+   "22 kv.sm",
+   "32 kv.sm"
+  ],
+  "i": "8×3=24."
+ },
+ {
+  "q": "15-dekabr chorshanba bo'lsa, 1-yanvar qaysi kunga to'g'ri keladi?",
+  "a": "Shanba",
+  "w": [
+   "Juma",
+   "Yakshanba",
+   "Dushanba"
+  ],
+  "i": "Oradagi kunlar 17 ta: 17=2×7+3. Chorshanbadan 3 kun keyin — shanba."
+ },
+ {
+  "q": "Qalam : yozmoq = pichoq : ?",
+  "a": "Kesmoq",
+  "w": [
+   "Yozmoq",
+   "Ochmoq",
+   "Chizmoq"
+  ],
+  "i": "Qalam bilan yoziladi, pichoq bilan kesiladi."
+ },
+ {
+  "q": "1+2+3+...+10 yig'indisi nechaga teng?",
+  "a": "55",
+  "w": [
+   "50",
+   "45",
+   "60"
+  ],
+  "i": "(1+10)×10:2=55."
+ },
+ {
+  "q": "Oilada uchta o'g'il bor va ularning har birining faqat bitta singlisi bor. Oilada hammasi bo'lib nechta bola bor?",
+  "a": "4 ta",
+  "w": [
+   "6 ta",
+   "3 ta",
+   "5 ta"
+  ],
+  "i": "Barcha o'g'illarning singlisi bitta, ya'ni 1 ta qiz: 3+1=4."
+ },
+ {
+  "q": "Biror sonni 2 ga ko'paytirib, natijaga 5 ni qo'shsak, 21 hosil bo'ldi. Bu qaysi son?",
+  "a": "8",
+  "w": [
+   "10",
+   "9",
+   "7"
+  ],
+  "i": "(21−5):2=8."
+ },
+ {
+  "q": "Bugun juma bo'lsa, 2 kundan keyin qaysi kun bo'ladi?",
+  "a": "Yakshanba",
+  "w": [
+   "Shanba",
+   "Dushanba",
+   "Payshanba"
+  ],
+  "i": "Jumadan 2 kun keyin yakshanba."
+ },
+ {
+  "q": "Eng kichik uch xonali son bilan eng katta ikki xonali sonning ayirmasi nechaga teng?",
+  "a": "1",
+  "w": [
+   "0",
+   "9",
+   "10"
+  ],
+  "i": "100−99=1."
+ },
+ {
+  "q": "Qatorni davom ettiring: 1, 2, 4, 7, 11, 16, ...",
+  "a": "22",
+  "w": [
+   "21",
+   "23",
+   "24"
+  ],
+  "i": "Ayirmalar 1, 2, 3, 4, 5, keyingisi 6: 16+6=22."
+ },
+ {
+  "q": "Bir sonning yarmi 15 ga teng. Shu sonning uchdan biri nechaga teng?",
+  "a": "10",
+  "w": [
+   "5",
+   "15",
+   "45"
+  ],
+  "i": "Son 30, uning uchdan biri 10."
+ },
+ {
+  "q": "Uchta ketma-ket toq sonning yig'indisi 27. Ulardan eng kattasi qaysi?",
+  "a": "11",
+  "w": [
+   "9",
+   "13",
+   "15"
+  ],
+  "i": "Sonlar 7, 9, 11: yig'indisi 27."
+ },
+ {
+  "q": "Ikki shahar orasi 120 km. Mashina bir tomonga 60 km/soat, qaytishda 40 km/soat tezlik bilan yurdi. O'rtacha tezligi qancha?",
+  "a": "48 km/soat",
+  "w": [
+   "50 km/soat",
+   "52 km/soat",
+   "45 km/soat"
+  ],
+  "i": "Jami yo'l 240 km, vaqt 2+3=5 soat. 240:5=48."
+ },
+ {
+  "q": "Qatorni davom ettiring: 5, 10, 20, 40, ...",
+  "a": "80",
+  "w": [
+   "60",
+   "70",
+   "100"
+  ],
+  "i": "Har bir son oldingisidan 2 marta katta."
+ },
+ {
+  "q": "Tangani 3 marta tashlaganda nechta turli natija chiqishi mumkin?",
+  "a": "8 ta",
+  "w": [
+   "6 ta",
+   "9 ta",
+   "3 ta"
+  ],
+  "i": "Har safar 2 xil natija: 2×2×2=8."
+ },
+ {
+  "q": "3 ta ko'ylak va 2 ta shim bor. Nechta turli kiyim to'plami tuzish mumkin?",
+  "a": "6 ta",
+  "w": [
+   "5 ta",
+   "8 ta",
+   "9 ta"
+  ],
+  "i": "3×2=6."
+ },
+ {
+  "q": "Ali kitobning to'rtdan bir qismini o'qidi, hali 90 bet o'qishi kerak. Kitob necha betdan iborat?",
+  "a": "120 bet",
+  "w": [
+   "100 bet",
+   "360 bet",
+   "90 bet"
+  ],
+  "i": "90 bet — kitobning 3/4 qismi, shuning uchun kitob 90:3×4=120 bet."
+ },
+ {
+  "q": "To'rt kishi bir-biri bilan bittadan qo'l berib ko'rishdi. Jami nechta qo'l berib ko'rishish bo'ldi?",
+  "a": "6 ta",
+  "w": [
+   "8 ta",
+   "12 ta",
+   "4 ta"
+  ],
+  "i": "4×3:2=6."
+ },
+ {
+  "q": "Qaysi so'z ortiqcha: Toshkent, Samarqand, Buxoro, Amudaryo?",
+  "a": "Amudaryo",
+  "w": [
+   "Toshkent",
+   "Samarqand",
+   "Buxoro"
+  ],
+  "i": "Qolganlari shaharlar, Amudaryo — daryo."
+ },
+ {
+  "q": "A>B va B>C bo'lsa, qaysi xulosa to'g'ri?",
+  "a": "A > C",
+  "w": [
+   "C > A",
+   "A = C",
+   "B > A"
+  ],
+  "i": "Agar A katta B dan, B katta C dan bo'lsa, A katta C dan."
+ },
+ {
+  "q": "Salyangoz 10 m chuqurlikdagi quduqdan chiqmoqda: kunduzi 3 m chiqadi, kechasi 2 m pastga tushadi. U necha kunda chiqib oladi?",
+  "a": "8 kunda",
+  "w": [
+   "10 kunda",
+   "7 kunda",
+   "9 kunda"
+  ],
+  "i": "7 kundan keyin 7 m balandlikda. 8-kuni kunduzi 3 m chiqib, 10 m ga yetadi."
+ },
+ {
+  "q": "12 ta olmani 3 ta bolaga teng bo'lib berishdi. Har bir bola 1 tadan olma yedi. Hammasi bo'lib nechta olma qoldi?",
+  "a": "9 ta",
+  "w": [
+   "12 ta",
+   "8 ta",
+   "3 ta"
+  ],
+  "i": "Jami 12 ta olmadan 3 tasi yeyildi: 12−3=9."
+ },
+ {
+  "q": "Quyidagi sonlardan qaysi biri palindrom (ikki tomondan bir xil o'qiladi)?",
+  "a": "12321",
+  "w": [
+   "12345",
+   "12312",
+   "12213"
+  ],
+  "i": "12321 ni oxiridan o'qisak ham 12321."
+ },
+ {
+  "q": "5 ta sonning o'rta arifmetigi 8 ga teng. Ularning yig'indisi nechaga teng?",
+  "a": "40",
+  "w": [
+   "13",
+   "35",
+   "45"
+  ],
+  "i": "8×5=40."
+ },
+ {
+  "q": "Soat 6:00 da soat va minut millari orasidagi burchak necha gradus?",
+  "a": "180°",
+  "w": [
+   "90°",
+   "120°",
+   "60°"
+  ],
+  "i": "Millar bir to'g'ri chiziq bo'ylab qarama-qarshi turadi: 180°."
+ },
+ {
+  "q": "Ikki ketma-ket butun sonning ko'paytmasi 56 ga teng. Bu qaysi sonlar?",
+  "a": "7 va 8",
+  "w": [
+   "6 va 7",
+   "8 va 9",
+   "4 va 14"
+  ],
+  "i": "7×8=56."
+ },
+ {
+  "q": "1 kg yong'oq 24 000 so'm. 250 gramm yong'oq necha so'm?",
+  "a": "6000 so'm",
+  "w": [
+   "4000 so'm",
+   "8000 so'm",
+   "12 000 so'm"
+  ],
+  "i": "250 g — 1 kg ning to'rtdan biri: 24 000:4=6000."
+ },
+ {
+  "q": "Yig'indisi 13, ko'paytmasi 36 bo'lgan ikki sonni toping.",
+  "a": "4 va 9",
+  "w": [
+   "6 va 7",
+   "5 va 8",
+   "3 va 10"
+  ],
+  "i": "4+9=13 va 4×9=36. Boshqa juftliklarning ko'paytmasi 36 emas."
+ },
+ {
+  "q": "Qatorni davom ettiring: 1, 3, 6, 10, 15, ...",
+  "a": "21",
+  "w": [
+   "20",
+   "25",
+   "18"
+  ],
+  "i": "Ayirmalar 2, 3, 4, 5, keyingisi 6: 15+6=21."
+ },
+ {
+  "q": "To'g'ri to'rtburchak shaklidagi bog'ning perimetri 40 m, uzunligi eninig 3 baravariga teng. Bog'ning eni necha metr?",
+  "a": "5 m",
+  "w": [
+   "10 m",
+   "15 m",
+   "8 m"
+  ],
+  "i": "Uzunligi 3x, eni x: 2(3x+x)=40, bundan x=5."
+ },
+ {
+  "q": "Ali, Vali va Sardordan biri o'qituvchi, biri shifokor, biri haydovchi. Ali haydovchi ham, o'qituvchi ham emas. Ali kim?",
+  "a": "Shifokor",
+  "w": [
+   "O'qituvchi",
+   "Haydovchi",
+   "Aniqlab bo'lmaydi"
+  ],
+  "i": "Boshqa kasblarni inkor qilsak, Alining kasbi shifokor bo'lib qoladi."
+ },
+ {
+  "q": "3 ta daftar va 2 ta qalam 11 000 so'm, 1 ta daftar va 1 ta qalam 4000 so'm turadi. Daftar necha so'm?",
+  "a": "3000 so'm",
+  "w": [
+   "2000 so'm",
+   "4000 so'm",
+   "2500 so'm"
+  ],
+  "i": "3d+2q=11 000 va 2(d+q)=8000. Ayirsak, d=3000."
+ },
+ {
+  "q": "5×5−5:5+5 ifodaning qiymati nechaga teng?",
+  "a": "29",
+  "w": [
+   "25",
+   "21",
+   "30"
+  ],
+  "i": "Avval ko'paytirish va bo'lish: 25−1+5=29."
+ },
+ {
+  "q": "Qatorni davom ettiring: 2, 5, 10, 17, 26, ...",
+  "a": "37",
+  "w": [
+   "35",
+   "36",
+   "38"
+  ],
+  "i": "Ayirmalar 3, 5, 7, 9, keyingisi 11: 26+11=37."
+ },
+ {
+  "q": "Bir son 4 ga ham, 6 ga ham qoldiqsiz bo'linadi. U albatta qaysi songa ham bo'linadi?",
+  "a": "12 ga",
+  "w": [
+   "24 ga",
+   "10 ga",
+   "8 ga"
+  ],
+  "i": "4 va 6 ning eng kichik umumiy karralisi 12."
+ },
+ {
+  "q": "Piramidaning 1-qavatida 1 ta, 2-qavatida 2 ta, 3-qavatida 3 ta g'isht va hokazo. 6 qavatli piramidada jami nechta g'isht bor?",
+  "a": "21 ta",
+  "w": [
+   "18 ta",
+   "36 ta",
+   "15 ta"
+  ],
+  "i": "1+2+3+4+5+6=21."
+ },
+ {
+  "q": "Raqamlari yig'indisi 3 ga teng bo'lgan ikki xonali sonlar nechta?",
+  "a": "3 ta",
+  "w": [
+   "2 ta",
+   "4 ta",
+   "1 ta"
+  ],
+  "i": "Bular 12, 21 va 30."
+ },
+ {
+  "q": "Idishda 2 litr suv bor edi. Uning yarmini ichishdi, keyin 300 ml suv qo'shishdi. Idishda necha ml suv bor?",
+  "a": "1300 ml",
+  "w": [
+   "1700 ml",
+   "1200 ml",
+   "1500 ml"
+  ],
+  "i": "1000 ml qoldi, 300 ml qo'shildi: 1300 ml."
+ },
+ {
+  "q": "Soat siferblatida 4 soat oralig'i necha gradusga teng?",
+  "a": "120°",
+  "w": [
+   "90°",
+   "100°",
+   "150°"
+  ],
+  "i": "Har bir soat 30°: 4×30=120."
+ },
+ {
+  "q": "1, 4, 9, 16, 25, ... qatorning 10-hadi nechaga teng?",
+  "a": "100",
+  "w": [
+   "90",
+   "81",
+   "121"
+  ],
+  "i": "10-had — 10×10=100."
+ },
+ {
+  "q": "Qutida 5 ta oq va 5 ta qora shar bor. Ko'zni yumib kamida nechta shar olsangiz, albatta 2 ta qora shar bo'lishi kafolatlanadi?",
+  "a": "7 ta",
+  "w": [
+   "3 ta",
+   "6 ta",
+   "5 ta"
+  ],
+  "i": "Eng yomon holatda avval 5 ta oq chiqadi, keyin 2 ta qora kerak: 7 ta."
+ },
+ {
+  "q": "Savdogar tovuqni 1000 so'mga sotib olib 1200 so'mga sotdi, so'ng uni 1500 so'mga qayta sotib olib, 1800 so'mga sotdi. Jami foydasi qancha?",
+  "a": "500 so'm",
+  "w": [
+   "300 so'm",
+   "600 so'm",
+   "800 so'm"
+  ],
+  "i": "Birinchi savdoda 200, ikkinchisida 300 foyda: jami 500 so'm."
+ },
+ {
+  "q": "Ikki sonning ko'paytmasi 0 ga teng bo'lsa, quyidagilardan qaysi biri albatta to'g'ri?",
+  "a": "Kamida bittasi 0 ga teng",
+  "w": [
+   "Ikkalasi ham 0 ga teng",
+   "Ikkalasi ham 0 dan farqli",
+   "Yig'indisi 0 ga teng"
+  ],
+  "i": "Ko'paytma nol bo'lishi uchun ko'paytuvchilardan biri nol bo'lishi shart."
+ },
+ {
+  "q": "Ona qizidan 24 yosh katta. 6 yildan keyin ona qizidan 3 marta katta bo'ladi. Qiz hozir necha yoshda?",
+  "a": "6 yoshda",
+  "w": [
+   "8 yoshda",
+   "12 yoshda",
+   "4 yoshda"
+  ],
+  "i": "Qiz hozir x yoshda: x+30=3(x+6), bundan x=6."
+ },
+ {
+  "q": "Qaysi son ortiqcha: 121, 144, 169, 200?",
+  "a": "200",
+  "w": [
+   "121",
+   "144",
+   "169"
+  ],
+  "i": "Qolganlari kvadrat sonlar (11², 12², 13²)."
+ },
+ {
+  "q": "Eng kichik uch xonali tub son qaysi?",
+  "a": "101",
+  "w": [
+   "100",
+   "103",
+   "111"
+  ],
+  "i": "100 juft son, 101 esa faqat 1 ga va o'ziga bo'linadi."
+ },
+ {
+  "q": "Ko'lda nilufarlar har kuni 2 baravar ko'payadi va 30 kunda butun ko'lni qoplaydi. Ko'lning yarmini necha kunda qoplagan?",
+  "a": "29 kunda",
+  "w": [
+   "15 kunda",
+   "28 kunda",
+   "20 kunda"
+  ],
+  "i": "29-kuni yarmi qoplangan, bir kundan keyin 2 baravar ko'payib, butun ko'lni qoplaydi."
+ },
+ {
+  "q": "A, B va C ning yoshlari yig'indisi 41. A B dan 2 yosh katta, B esa C dan 3 yosh katta. A necha yoshda?",
+  "a": "16 yoshda",
+  "w": [
+   "14 yoshda",
+   "11 yoshda",
+   "18 yoshda"
+  ],
+  "i": "C=11, B=14, A=16: yig'indisi 41."
+ },
+ {
+  "q": "«Ertaga yomg'ir yog'sa, soyabon olaman.» Men soyabon olmadim. Xulosa:",
+  "a": "Yomg'ir yog'magan",
+  "w": [
+   "Yomg'ir yog'gan",
+   "Aniqlab bo'lmaydi",
+   "Ob-havo issiq bo'lgan"
+  ],
+  "i": "Yomg'ir yog'gan bo'lsa, soyabon olgan bo'lardim. Olmaganim uchun yog'magan."
+ }
+]
