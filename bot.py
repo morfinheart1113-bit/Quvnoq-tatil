@@ -219,6 +219,9 @@ def leaderboard():
         GROUP BY u.user_id ORDER BY coins DESC, last ASC""").fetchall()
 
 
+oyin.sozla(db, add_coins)
+
+
 def streak_len(uid: int, day: int) -> int:
     n = 0
     while day >= 1 and db.execute(
@@ -446,6 +449,20 @@ async def api_answer(request: web.Request):
     except (TypeError, ValueError):
         return web.json_response({"ok": False, "error": "stale"})
     return web.json_response(process_answer(uid, qid, str(body.get("answer", ""))))
+
+
+async def api_test(request: web.Request):
+    body, uid, tu = await read_ctx(request)
+    err = await access_error(request, uid)
+    return web.json_response(err or oyin.holat(uid, body.get("guruh")))
+
+
+async def api_test_answer(request: web.Request):
+    body, uid, tu = await read_ctx(request)
+    err = await access_error(request, uid)
+    if err:
+        return web.json_response(err)
+    return web.json_response(oyin.javob(uid, body.get("kun"), body.get("idx"), str(body.get("answer", ""))))
 
 
 async def api_top(request: web.Request):
@@ -1125,6 +1142,8 @@ def build_web_app(bot) -> web.Application:
     app.router.add_post("/api/question", api_question)
     app.router.add_post("/api/answer", api_answer)
     app.router.add_post("/api/top", api_top)
+    app.router.add_post("/api/test", api_test)
+    app.router.add_post("/api/test/answer", api_test_answer)
     app.router.add_post("/api/game/state", api_game_state)
     app.router.add_post("/api/game/new", api_game_new)
     app.router.add_post("/api/game/move", api_game_move)
@@ -1144,7 +1163,6 @@ def open_kb():
     rows = []
     if WEBAPP_URL:
         rows.append([InlineKeyboardButton(text="🎮 O'yinni ochish", web_app=WebAppInfo(url=WEBAPP_URL))])
-    rows.append([InlineKeyboardButton(text="📝 Sinf testi (7-11)", callback_data="test_boshlash")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -1246,8 +1264,6 @@ async def main():
             logging.exception("Menyu tugmasini o'rnatib bo'lmadi")
 
     dp = Dispatcher()
-    oyin.sozla(db, add_coins)
-    dp.include_router(oyin.oyin_router)
     dp.include_router(router)
     logging.info("Bot ishga tushdi: @%s | savollar: %d | kunlar: %d",
                  BOT_USERNAME, len(QUESTIONS), TOTAL_DAYS)

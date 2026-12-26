@@ -282,12 +282,53 @@ function go(tab, quiet) {
   setNav(true);
   window.scrollTo(0, 0);
   if (quiet) return;
-  ({home: renderHome, game: renderGame, games: renderGames, top: renderTop, invite: renderInvite})[tab]();
+  ({test: renderTest, home: renderHome, game: renderGame, games: renderGames, top: renderTop, invite: renderInvite})[tab]();
 }
 async function handleErr(r) {
   if (r.error === "not_registered") { await refreshMe(); route(); return; }
   if (r.error === "stale") { renderGame(); return; }
   toast("Xatolik yuz berdi, qayta urinib ko'ring");
+}
+
+/* ------------------------------------------------------------ SINF TESTI */
+async function renderTest(guruh) {
+  spinner();
+  let q;
+  try { q = await api("/api/test", guruh ? {guruh} : {}); } catch (e) { return fatal(); }
+  if (TAB !== "test") return;
+  if (!q.ok) return handleErr(q);
+  if (q.status === "guruh") {
+    app.innerHTML = msgCard("📝", "Sinfingizni tanlang", "Keyin o'zgartirib bo'lmaydi.",
+      '<br><button class="btn" data-g="7-9">7-9 sinf</button><br><br><button class="btn" data-g="10-11">10-11 sinf</button>');
+    app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => renderTest(b.dataset.g));
+    return;
+  }
+  if (q.status !== "savol") {
+    app.innerHTML = msgCard("✅", q.status === "ertaga" ? "Bugungi savollar tugadi" : "Hozircha savollar tugadi",
+      (q.status === "ertaga" ? "Ertaga keling! " : "Yangi savollar qo'shiladi. ") + "Testdan jami: " + q.tanga + " tanga.",
+      '<br><button class="btn ghost" onclick="go(\'home\')">Asosiy sahifa</button>');
+    return;
+  }
+  app.innerHTML = `<div class="card"><div class="row between"><b>${q.guruh} sinf · ${q.kun}-kun</b>
+      <span class="muted small">${q.idx}/${q.total}</span></div>
+    <div class="title" style="margin:14px 0">${esc(q.text)}</div>
+    ${q.options.map((o, i) => `<button class="btn ghost" style="margin-top:8px" data-i="${i}">${esc(o)}</button>`).join("")}
+    <div id="res" class="center"></div></div>`;
+  const buttons = app.querySelectorAll("[data-i]");
+  buttons.forEach(b => b.onclick = async () => {
+    buttons.forEach(x => x.disabled = true);
+    let r;
+    try { r = await api("/api/test/answer", {kun: q.kun, idx: q.idx, answer: q.options[+b.dataset.i]}); }
+    catch (e) { return fatal(); }
+    if (TAB !== "test") return;
+    if (!r.ok) return r.error === "stale" ? renderTest() : handleErr(r);
+    haptic(r.correct ? "success" : "error");
+    const res = document.getElementById("res");
+    res.innerHTML = `<p><b>${r.correct ? "✅ To'g'ri! +" + r.gained + " 🪙" : "❌ Xato. To'g'ri javob: " + esc(r.right_answer)}</b></p>
+      <button class="btn" id="next">Keyingi</button>`;
+    document.getElementById("next").onclick = () => renderTest();
+    refreshMe().catch(() => {});
+  });
 }
 
 /* ------------------------------------------------------ RO'YXATDAN O'TISH */
@@ -336,6 +377,9 @@ function renderHome() {
       <span class="pill">🏅 ${m.rank ? m.rank + "-o'rin" : "—"} / ${m.participants}</span>
       <span class="pill">🔥 ${m.streak} kun</span></div>
     <div class="card">${dayLine}${action}</div>
+    <div class="card row between"><div><b>📝 Sinf testi (7-11)</b>
+      <div class="muted small">Kuniga 10 savol · har to'g'ri javob +2 🪙</div></div>
+      <button class="btn ghost" style="width:auto;padding:11px 16px" onclick="go('test')">Boshlash</button></div>
     <div class="card row between"><div><b>♟️ Shaxmat va shashka</b>
       <div class="muted small">Har g'alaba: +1 🪙 · G'alabalar: ${m.game_wins}</div></div>
       <button class="btn ghost" style="width:auto;padding:11px 16px" onclick="go('games')">O'ynash</button></div>
