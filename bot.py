@@ -27,6 +27,7 @@ from aiogram.enums import ChatMemberStatus
 from aiogram.filters import Command, CommandObject, CommandStart
 import games as game_logic
 import geo
+import oyin
 from aiogram.types import (
     BufferedInputFile, InlineKeyboardButton, InlineKeyboardMarkup,
     MenuButtonWebApp, Message, WebAppInfo,
@@ -36,7 +37,6 @@ load_dotenv()
 
 # ----------------------------------------------------------------- SOZLAMALAR
 BOT_TOKEN = os.environ["BOT_TOKEN"]
-CHANNEL = os.environ["CHANNEL"]                      # masalan: @kanal_nomi
 ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip()}
 START_DATE = date.fromisoformat(os.environ["START_DATE"])   # 1-kun sanasi
 CSV_PATH = os.getenv("CSV_PATH", "zakovat_savollar_10kun.csv")
@@ -228,16 +228,6 @@ def streak_len(uid: int, day: int) -> int:
     return n
 
 
-async def is_subscribed(bot: Bot, uid: int) -> bool:
-    try:
-        m = await bot.get_chat_member(CHANNEL, uid)
-        return m.status in (ChatMemberStatus.MEMBER, ChatMemberStatus.ADMINISTRATOR,
-                            ChatMemberStatus.CREATOR)
-    except Exception:
-        logging.exception("Obunani tekshirib bo'lmadi (bot kanalda admin ekanini tekshiring)")
-        return False
-
-
 # ------------------------------------------------------------ O'YIN MANTIQI
 def pending_questions(uid: int, day: int):
     qids = DAYS.get(day, [])
@@ -306,7 +296,7 @@ def build_state(uid: int, tu: dict) -> dict:
         streak = 0
     invited = db.execute("SELECT COUNT(*) FROM referrals WHERE inviter_id=?", (uid,)).fetchone()[0]
     return {
-        "ok": True, "uid": uid, "bot_username": BOT_USERNAME, "channel": CHANNEL.lstrip("@"),
+        "ok": True, "uid": uid, "bot_username": BOT_USERNAME,
         "registered": bool(u and u["registered"]),
         "name": (u["full_name"] if u and u["full_name"] else tu.get("first_name", "")),
         "school": u["school"] if u else None, "grade": u["grade"] if u else None,
@@ -363,17 +353,7 @@ async def read_ctx(request: web.Request):
     return body, uid, tu
 
 
-SUB_CACHE: dict[int, float] = {}
-
-
 async def access_error(request: web.Request, uid: int, cached: bool = False):
-    if cached and time.time() - SUB_CACHE.get(uid, 0) < 60:
-        pass
-    elif not await is_subscribed(request.app["bot"], uid):
-        SUB_CACHE.pop(uid, None)
-        return {"ok": False, "error": "not_subscribed"}
-    else:
-        SUB_CACHE[uid] = time.time()
     u = get_user(uid)
     if not u or not u["registered"]:
         return {"ok": False, "error": "not_registered"}
@@ -401,14 +381,11 @@ async def handle_health(request: web.Request):
 async def api_me(request: web.Request):
     body, uid, tu = await read_ctx(request)
     state = build_state(uid, tu)
-    state["subscribed"] = await is_subscribed(request.app["bot"], uid)
     return web.json_response(state)
 
 
 async def api_register(request: web.Request):
     body, uid, tu = await read_ctx(request)
-    if not await is_subscribed(request.app["bot"], uid):
-        return web.json_response({"ok": False, "error": "not_subscribed"})
     name = re.sub(r"\s+", " ", str(body.get("name", "")).strip())
     school = str(body.get("school", "")).strip()
     grade = str(body.get("grade", "")).strip().upper()
@@ -1164,10 +1141,11 @@ def build_web_app(bot) -> web.Application:
 
 # ------------------------------------------------------------------- BOT
 def open_kb():
-    if not WEBAPP_URL:
-        return None
-    return InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="🎮 O'yinni ochish", web_app=WebAppInfo(url=WEBAPP_URL))]])
+    rows = []
+    if WEBAPP_URL:
+        rows.append([InlineKeyboardButton(text="🎮 O'yinni ochish", web_app=WebAppInfo(url=WEBAPP_URL))])
+    rows.append([InlineKeyboardButton(text="📝 Sinf testi (7-11)", callback_data="test_boshlash")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 @router.message(CommandStart())
@@ -1268,6 +1246,8 @@ async def main():
             logging.exception("Menyu tugmasini o'rnatib bo'lmadi")
 
     dp = Dispatcher()
+    oyin.sozla(db, add_coins)
+    dp.include_router(oyin.oyin_router)
     dp.include_router(router)
     logging.info("Bot ishga tushdi: @%s | savollar: %d | kunlar: %d",
                  BOT_USERNAME, len(QUESTIONS), TOTAL_DAYS)

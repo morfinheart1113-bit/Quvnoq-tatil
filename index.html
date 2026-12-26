@@ -272,7 +272,6 @@ async function boot() {
 }
 let PENDING_JOIN = new URLSearchParams(location.search).get("join");
 function route() {
-  if (!ME.subscribed) return renderGate();
   if (!ME.registered) return renderRegister();
   if (PENDING_JOIN) { const id = PENDING_JOIN; PENDING_JOIN = null; return joinGame(id); }
   go(TAB);
@@ -286,28 +285,9 @@ function go(tab, quiet) {
   ({home: renderHome, game: renderGame, games: renderGames, top: renderTop, invite: renderInvite})[tab]();
 }
 async function handleErr(r) {
-  if (r.error === "not_subscribed" || r.error === "not_registered") { await refreshMe(); route(); return; }
+  if (r.error === "not_registered") { await refreshMe(); route(); return; }
   if (r.error === "stale") { renderGame(); return; }
   toast("Xatolik yuz berdi, qayta urinib ko'ring");
-}
-
-/* ------------------------------------------------------------ OBUNA */
-function renderGate() {
-  setNav(false);
-  app.innerHTML = `<div class="card center"><div class="big">📢</div>
-    <div class="title">Kanalga obuna bo'ling</div>
-    <p class="muted">Tanlovda qatnashish uchun avval kanalimizga obuna bo'lishingiz kerak.</p><br>
-    <button class="btn" id="ch">Kanalni ochish</button><br>
-    <button class="btn ghost" id="ck">✅ Obunani tekshirish</button></div>`;
-  document.getElementById("ch").onclick = () => {
-    const url = "https://t.me/" + ME.channel;
-    tg && tg.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, "_blank");
-  };
-  document.getElementById("ck").onclick = async () => {
-    try { await refreshMe(); } catch (e) { return toast("Ulanishda xatolik"); }
-    if (!ME.subscribed) { haptic("error"); return toast("Siz hali obuna bo'lmagansiz"); }
-    haptic("success"); route();
-  };
 }
 
 /* ------------------------------------------------------ RO'YXATDAN O'TISH */
@@ -475,7 +455,7 @@ function renderInvite() {
       <button class="btn" id="sh">📤 Do'stlarga yuborish</button><div style="height:8px"></div>
       <button class="btn ghost" id="cp">📋 Nusxalash</button></div>
     <div class="card row between"><span>Taklif qilgan do'stlaringiz</span><b style="font-size:22px">${ME.invited}</b></div>
-    <p class="muted small center">Do'stingiz havola orqali kirib, obuna bo'lib, ro'yxatdan o'tgach tanga hisoblanadi.</p>`;
+    <p class="muted small center">Do'stingiz havola orqali kirib, ro'yxatdan o'tgach tanga hisoblanadi.</p>`;
   document.getElementById("sh").onclick = () => {
     const text = "Qishki ta'til zakovat tanlovida qatnash! Har kuni savollar, tangalar va reyting 🎯";
     const url = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text);
