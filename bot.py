@@ -15,7 +15,7 @@ import re
 import sqlite3
 import time
 import unicodedata
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import parse_qsl
 from zoneinfo import ZoneInfo
@@ -172,6 +172,9 @@ CREATE TABLE IF NOT EXISTS geo_answers(
 CREATE INDEX IF NOT EXISTS idx_geo_user ON geo_answers(user_id, ts);
 CREATE TABLE IF NOT EXISTS geo_current(user_id INTEGER PRIMARY KEY, code TEXT, options TEXT);
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS gift_opens(
+    user_id INTEGER, day TEXT, box INTEGER, prize INTEGER, layout TEXT, ts TEXT,
+    PRIMARY KEY(user_id, day));
 CREATE TABLE IF NOT EXISTS mq_answers(
     user_id INTEGER, qid INTEGER, day INTEGER, choice INTEGER, correct INTEGER, ts TEXT,
     PRIMARY KEY(user_id, qid));
@@ -318,6 +321,7 @@ def build_state(uid: int, tu: dict) -> dict:
         "streak": streak, "invited": invited,
         "mq_total": mq["total"], "mq_answered": mq["answered"], "mq_state": mq_status(mq["day"]),
         "mq_coin": COIN_MANTIQ, "mq_start": MQ_START.strftime("%d.%m.%Y"),
+        "gift_opened": bool(gift_row(uid)),
         "game_wins": db.execute("SELECT COUNT(*) FROM games WHERE user_id=? AND status='win'",
                                 (uid,)).fetchone()[0]
         + db.execute("SELECT COUNT(*) FROM pvp_games WHERE coin_awarded=1 AND status='finished' AND "
@@ -1247,6 +1251,77 @@ async def api_mq_answer(request: web.Request):
                               "day_complete": len(pending) == 1})
 
 
+
+# --------------------------------------------------- KUNLIK SOVG'A (YANGI YIL QUTILARI)
+GIFT_BOXES = 6                         # qutilar soni
+GIFT_FIXED = {0: 3, 10: 1, 5: 2}       # {tanga: nechta qutida}
+GIFT_REST_PRIZE = 2                    # qolgan (yuqorida sanalmagan) qutilarda shuncha tanga
+assert sum(GIFT_FIXED.values()) <= GIFT_BOXES, "GIFT_FIXED yig'indisi qutilar sonidan oshmasligi kerak"
+_GIFT_RNG = random.SystemRandom()      # oldindan aytib bo'lmaydigan tasodifiylik
+
+
+def gift_layout() -> list:
+    """Qutilar ichidagi tangalar: har safar yangi, tasodifiy joylashuv."""
+    boxes = [p for p, n in GIFT_FIXED.items() for _ in range(n)]
+    boxes += [GIFT_REST_PRIZE] * (GIFT_BOXES - len(boxes))
+    _GIFT_RNG.shuffle(boxes)
+    return boxes
+
+
+def gift_day() -> str:
+    return datetime.now(TZ).date().isoformat()
+
+
+def gift_seconds_left() -> int:
+    now = datetime.now(TZ)
+    midnight = datetime.combine(now.date(), datetime.min.time(), tzinfo=TZ) + timedelta(days=1)
+    return max(1, int((midnight - now).total_seconds()))
+
+
+def gift_row(uid):
+    return db.execute("SELECT * FROM gift_opens WHERE user_id=? AND day=?", (uid, gift_day())).fetchone()
+
+
+def gift_view(uid, row=None):
+    row = row or gift_row(uid)
+    v = {"ok": True, "boxes": GIFT_BOXES, "opened": bool(row), "seconds_left": gift_seconds_left(),
+         "total_won": db.execute("SELECT COALESCE(SUM(prize),0) FROM gift_opens WHERE user_id=?",
+                                 (uid,)).fetchone()[0]}
+    if row:
+        v.update(box=row["box"], prize=row["prize"], layout=json.loads(row["layout"]))
+    return v
+
+
+async def api_gift_state(request: web.Request):
+    body, uid, err = await cw_ctx(request)
+    if err:
+        return web.json_response(err)
+    return web.json_response(gift_view(uid))
+
+
+async def api_gift_open(request: web.Request):
+    body, uid, err = await cw_ctx(request)
+    if err:
+        return web.json_response(err)
+    try:
+        box = int(body.get("box"))
+    except (TypeError, ValueError):
+        return web.json_response({"ok": False, "error": "bad_request"})
+    if not 0 <= box < GIFT_BOXES:
+        return web.json_response({"ok": False, "error": "bad_request"})
+    layout = gift_layout()
+    prize = layout[box]
+    cur = db.execute("INSERT OR IGNORE INTO gift_opens(user_id, day, box, prize, layout, ts) VALUES(?,?,?,?,?,?)",
+                     (uid, gift_day(), box, prize, json.dumps(layout), now_iso()))
+    db.commit()
+    if cur.rowcount == 0:
+        return web.json_response({**gift_view(uid), "ok": False, "error": "already",
+                                  "message": "Bugungi sovg'ani allaqachon ochgansiz. Ertaga yana urinib ko'ring!"})
+    if prize > 0:
+        add_coins(uid, prize, "gift")
+    return web.json_response(gift_view(uid))
+
+
 def build_web_app(bot) -> web.Application:
     app = web.Application()
     app["bot"] = bot
@@ -1269,6 +1344,8 @@ def build_web_app(bot) -> web.Application:
     app.router.add_post("/api/game/resign", api_game_resign)
     app.router.add_post("/api/mq/state", api_mq_state)
     app.router.add_post("/api/mq/answer", api_mq_answer)
+    app.router.add_post("/api/gift/state", api_gift_state)
+    app.router.add_post("/api/gift/open", api_gift_open)
     for name, fn in (("list", api_cw_list), ("get", api_cw_get), ("save", api_cw_save),
                      ("check", api_cw_check), ("hint", api_cw_hint)):
         app.router.add_post(f"/api/cw/{name}", fn)

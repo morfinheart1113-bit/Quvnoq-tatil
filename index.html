@@ -206,6 +206,37 @@ nav button.on{color:#fff;font-weight:700;background:linear-gradient(135deg,rgba(
 .opt.ok{background:rgba(46,230,166,.24);border-color:var(--good)}
 .opt.bad{background:rgba(255,107,129,.22);border-color:var(--bad)}
 .opt:disabled{opacity:1}
+
+/* ---------- Kunlik sovg'a (Yangi yil qutilari) */
+.snowcard{overflow:hidden}
+.snowcard::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.7;animation:snow 14s linear infinite;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 70px 90px,#fff,transparent),
+  radial-gradient(2.5px 2.5px at 120px 20px,#dff,transparent),radial-gradient(1.5px 1.5px at 170px 120px,#fff,transparent),
+  radial-gradient(2px 2px at 40px 150px,#fff,transparent),radial-gradient(1.5px 1.5px at 210px 60px,#fff,transparent);background-size:230px 180px}
+@keyframes snow{to{background-position:30px 180px}}
+.gifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 8px;position:relative}
+.gbox{position:relative;aspect-ratio:1;border-radius:22px;border:1px solid rgba(255,255,255,.35);color:#fff;font-size:42px;line-height:1;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  box-shadow:0 10px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4);animation:bob 2.6s ease-in-out infinite;touch-action:manipulation}
+.gbox:nth-child(1){background:linear-gradient(145deg,#ff6b7d,#c4163a)}
+.gbox:nth-child(2){background:linear-gradient(145deg,#3ed598,#0b8a5b);animation-delay:.3s}
+.gbox:nth-child(3){background:linear-gradient(145deg,#59a8ff,#2455d6);animation-delay:.6s}
+.gbox:nth-child(4){background:linear-gradient(145deg,#ffd45e,#e08a00);animation-delay:.9s}
+.gbox:nth-child(5){background:linear-gradient(145deg,#b57bff,#6a2fd1);animation-delay:1.2s}
+.gbox:nth-child(6){background:linear-gradient(145deg,#ff8ad1,#d12b8c);animation-delay:1.5s}
+.gbox small{font-size:15px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+.gbox:disabled{cursor:default}
+.gbox.shake{animation:gshake .7s ease-in-out}
+.gbox.mine{animation:gpop .6s ease-out both;background:linear-gradient(145deg,#fff3b0,#ffc83d);color:#5a3a00;
+  box-shadow:0 0 0 3px #fff,0 0 30px rgba(255,214,90,.95)}
+.gbox.mine.zero{background:linear-gradient(145deg,#d9def5,#9aa3cf);color:#2b3158;box-shadow:0 0 0 3px #fff}
+.gbox.dim{animation:none;opacity:.5;filter:saturate(.6)}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes gshake{0%,100%{transform:rotate(0)}15%{transform:rotate(-12deg) scale(1.05)}30%{transform:rotate(11deg) scale(1.08)}
+  45%{transform:rotate(-9deg)}60%{transform:rotate(8deg)}75%{transform:rotate(-4deg)}}
+@keyframes gpop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.confetti{position:fixed;left:50%;top:40%;font-size:24px;pointer-events:none;z-index:20}
+@media (prefers-reduced-motion:reduce){.gbox,.snowcard::before{animation:none!important}}
 </style>
 </head>
 <body>
@@ -391,6 +422,9 @@ function renderHome() {
     <div class="card row between"><div><b>♟️ Shaxmat va shashka</b>
       <div class="muted small">Har g'alaba: +1 🪙 · G'alabalar: ${m.game_wins}</div></div>
       <button class="btn ghost" style="width:auto;padding:11px 16px" onclick="go('games')">O'ynash</button></div>
+    <div class="card row between snowcard"><div style="position:relative"><b>🎁 Kunlik sovg'a</b>
+      <div class="muted small">${m.gift_opened ? "Bugungi sovg'a ochilgan ✅" : "6 ta qutidan birini oching: 10 tangagacha!"}</div></div>
+      <button class="btn ghost" style="width:auto;padding:11px 16px;position:relative" onclick="openGift()">${m.gift_opened ? "Ko'rish" : "Ochish"}</button></div>
     <div class="card row between"><div><b>🧠 Mantiqiy savollar</b>
       <div class="muted small">${m.mq_total ? "Bugun: " + m.mq_answered + "/" + m.mq_total + " · " : ""}To'g'ri javob: +${m.mq_coin} 🪙</div></div>
       <button class="btn ghost" style="width:auto;padding:11px 16px" onclick="openMq()">${m.mq_total && m.mq_answered >= m.mq_total ? "Natija" : "Yechish"}</button></div>
@@ -576,6 +610,9 @@ async function renderGames() {
       <p class="muted small">${GK[PACT.kind].name} taklifi yuborilgan. Do'stingiz qo'shilishini kuting.</p><div style="height:10px"></div>
       <button class="btn ghost" data-act="pvp-waiting">Havolani ko'rsatish</button></div>`;
   }
+  const giftCard = `<div class="card snowcard"><div class="row" style="position:relative"><div style="font-size:38px">🎁</div>
+      <div><div class="title" style="margin:0">Kunlik sovg'a</div><div class="muted small">Yangi yil qutilaridan birini oching · kuniga 1 marta</div></div></div>
+      <div style="height:12px"></div><button class="btn ${ME.gift_opened ? "ghost" : ""}" style="position:relative" data-gift="1">${ME.gift_opened ? "🎄 Bugungi natijani ko'rish" : "🎁 Sovg'ani ochish"}</button></div>`;
   let mqBtn;
   if (ME.mq_state === "not_started") mqBtn = `<button class="btn" disabled>⏳ ${esc(ME.mq_start)} da boshlanadi</button>`;
   else if (ME.mq_state === "finished") mqBtn = `<button class="btn" disabled>🏁 Barcha savollar yechildi</button>`;
@@ -593,6 +630,7 @@ async function renderGames() {
       <p>Har bir g'alaba uchun <b>+1 🪙</b></p>
       <span class="pill">🏆 G'alabalar: ${ME.game_wins}</span></div>
     ${live}
+    ${giftCard}
     ${mqCard}
     ${cwCard}
     <div class="card"><div class="title">🌍 Poytaxtni top</div>
@@ -610,6 +648,7 @@ async function renderGames() {
     app.querySelectorAll(`.seg[data-k="${el.dataset.k}"]`).forEach(x => x.classList.toggle("on", x === el));
   });
   app.querySelectorAll("[data-mq]").forEach(el => el.onclick = openMq);
+  app.querySelectorAll("[data-gift]").forEach(el => el.onclick = openGift);
   app.querySelectorAll("[data-cw]").forEach(el => el.onclick = () => {
     const it = cwl.items.find(x => x.id === +el.dataset.cw);
     if (!it.unlocked) { toast("Bu krossvord " + it.id + "-kuni ochiladi 🔒"); return; }
@@ -1211,6 +1250,75 @@ function drawMq(r) {
     refreshMe().catch(() => {});
     window.scrollTo(0, document.body.scrollHeight);
   });
+}
+
+
+/* ------------------------------------------------ KUNLIK SOVG'A */
+async function openGift() {
+  stopTimers(); spinner();
+  let r;
+  try { r = await api("/api/gift/state"); } catch (e) { return fatal(); }
+  if (!r.ok) return handleErr(r);
+  drawGift(r);
+}
+function giftLabel(p) { return p > 0 ? "+" + p + " 🪙" : "😢 0"; }
+function drawGift(r, fresh) {
+  TAB = "games"; setNav(true);
+  const opened = r.opened;
+  let boxes = "";
+  for (let i = 0; i < r.boxes; i++) {
+    if (!opened) boxes += `<button class="gbox" data-i="${i}">🎁</button>`;
+    else if (i === r.box) boxes += `<button class="gbox mine ${r.prize ? "" : "zero"}" disabled>${r.prize ? "🎉" : "🙈"}<small>${giftLabel(r.layout[i])}</small></button>`;
+    else boxes += `<button class="gbox dim" disabled>🎁<small>${giftLabel(r.layout[i])}</small></button>`;
+  }
+  let msg = `<p class="muted center" style="position:relative">Bitta quti tanlang. Ichida 10, 5 yoki 2 tanga bo'lishi mumkin... yoki bo'sh bo'lishi ham!</p>`;
+  if (opened) msg = r.prize
+    ? `<div class="res ok center" style="position:relative"><b>🎉 Tabriklaymiz! +${r.prize} 🪙</b></div>`
+    : `<div class="res no center" style="position:relative"><b>Bu safar bo'sh chiqdi 🙈</b><div class="muted small" style="margin-top:6px">Ertaga yana urinib ko'ring!</div></div>`;
+  app.innerHTML = `<div class="row between" style="margin-bottom:10px"><b>🎄 Yangi yil sovg'alari</b>
+      <button class="seg" style="flex:none;padding:7px 12px" id="gback">← Orqaga</button></div>
+    <div class="card snowcard center" style="padding-bottom:18px"><div style="position:relative;font-size:19px;font-weight:700">${opened ? "Bugungi sovg'a" : "Qutini tanlang!"}</div>
+      <div class="gifts" id="gifts">${boxes}</div>${msg}
+      ${opened ? `<div class="muted small center" style="position:relative;margin-top:12px">⏳ Keyingi sovg'a: <b id="gcd"></b></div>` : ""}</div>
+    <p class="muted small center">Jami sovg'alardan yutilgan: <b>${r.total_won} 🪙</b></p>`;
+  document.getElementById("gback").onclick = renderGames;
+  if (opened) {
+    const end = Date.now() + r.seconds_left * 1000, cd = document.getElementById("gcd");
+    const tick = () => {
+      const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+      cd.textContent = [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(x => String(x).padStart(2, "0")).join(":");
+      if (s <= 0) { stopTimers(); openGift(); }
+    };
+    tick(); TICK = setInterval(tick, 1000);
+    if (fresh && r.prize) giftConfetti();
+    return;
+  }
+  app.querySelectorAll(".gbox").forEach(b => b.onclick = async () => {
+    const all = [...app.querySelectorAll(".gbox")];
+    all.forEach(x => x.disabled = true); b.classList.add("shake");
+    try { tg.HapticFeedback.impactOccurred("medium"); } catch (e) {}
+    let a;
+    try { a = await api("/api/gift/open", {box: +b.dataset.i}); }
+    catch (e) { all.forEach(x => x.disabled = false); b.classList.remove("shake"); return toast("Ulanishda xatolik"); }
+    await new Promise(res => setTimeout(res, 650));
+    if (!a.ok) { if (a.message) toast(a.message); return a.opened ? drawGift(a) : handleErr(a); }
+    haptic(a.prize ? "success" : "error");
+    drawGift(a, true);
+    refreshMe().catch(() => {});
+  });
+}
+function giftConfetti() {
+  const sym = ["🪙", "✨", "🎉", "⭐", "❄️"];
+  for (let i = 0; i < 22; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti"; el.textContent = sym[i % sym.length];
+    document.body.appendChild(el);
+    if (el.animate) {
+      const dx = (Math.random() - .5) * 340, dy = -80 - Math.random() * 220;
+      el.animate([{transform: "translate(0,0) scale(.6)", opacity: 1}, {transform: `translate(${dx}px,${dy}px) scale(1.2) rotate(${Math.random() * 360}deg)`, opacity: 0}],
+        {duration: 1200 + Math.random() * 600, easing: "ease-out"}).onfinish = () => el.remove();
+    } else setTimeout(() => el.remove(), 800);
+  }
 }
 
 boot();
