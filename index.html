@@ -215,15 +215,9 @@ nav button.on{color:#fff;font-weight:700;background:linear-gradient(135deg,rgba(
   radial-gradient(2px 2px at 40px 150px,#fff,transparent),radial-gradient(1.5px 1.5px at 210px 60px,#fff,transparent);background-size:230px 180px}
 @keyframes snow{to{background-position:30px 180px}}
 .gifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 8px;position:relative}
-.gbox{position:relative;aspect-ratio:1;border-radius:22px;border:1px solid rgba(255,255,255,.35);color:#fff;font-size:42px;line-height:1;
+.gbox{position:relative;aspect-ratio:1;border-radius:22px;border:1px solid rgba(255,255,255,.35);color:#fff;background:linear-gradient(145deg,#ff6b7d,#c4163a);font-size:42px;line-height:1;
   cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   box-shadow:0 10px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4);animation:bob 2.6s ease-in-out infinite;touch-action:manipulation}
-.gbox:nth-child(1){background:linear-gradient(145deg,#ff6b7d,#c4163a)}
-.gbox:nth-child(2){background:linear-gradient(145deg,#3ed598,#0b8a5b);animation-delay:.3s}
-.gbox:nth-child(3){background:linear-gradient(145deg,#59a8ff,#2455d6);animation-delay:.6s}
-.gbox:nth-child(4){background:linear-gradient(145deg,#ffd45e,#e08a00);animation-delay:.9s}
-.gbox:nth-child(5){background:linear-gradient(145deg,#b57bff,#6a2fd1);animation-delay:1.2s}
-.gbox:nth-child(6){background:linear-gradient(145deg,#ff8ad1,#d12b8c);animation-delay:1.5s}
 .gbox small{font-size:15px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.45)}
 .gbox:disabled{cursor:default}
 .gbox.shake{animation:gshake .7s ease-in-out}
@@ -231,7 +225,8 @@ nav button.on{color:#fff;font-weight:700;background:linear-gradient(135deg,rgba(
   box-shadow:0 0 0 3px #fff,0 0 30px rgba(255,214,90,.95)}
 .gbox.mine.zero{background:linear-gradient(145deg,#d9def5,#9aa3cf);color:#2b3158;box-shadow:0 0 0 3px #fff}
 .gbox.dim{animation:none;opacity:.5;filter:saturate(.6)}
-@keyframes bob{50%{transform:translateY(-5px)}}
+.gbox:nth-child(even){animation-delay:.7s}.gbox:nth-child(3n){animation-delay:1.3s}
+@keyframes bob{0%,100%{transform:rotate(var(--r,0deg)) translateY(0)}50%{transform:rotate(var(--r,0deg)) translateY(-5px)}}
 @keyframes gshake{0%,100%{transform:rotate(0)}15%{transform:rotate(-12deg) scale(1.05)}30%{transform:rotate(11deg) scale(1.08)}
   45%{transform:rotate(-9deg)}60%{transform:rotate(8deg)}75%{transform:rotate(-4deg)}}
 @keyframes gpop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
@@ -1261,15 +1256,31 @@ async function openGift() {
   if (!r.ok) return handleErr(r);
   drawGift(r);
 }
+let GIFT_ORDER = null;
+function giftOrder(n, key, seed) {
+  // seed bo'lmasa: tasodifiy (har kirganda boshqacha); seed bo'lsa: bir xil natija
+  let a = 0x9e3779b9;
+  if (seed) for (const ch of seed) a = Math.imul(a ^ ch.charCodeAt(0), 2654435761) >>> 0;
+  const rnd = seed ? () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; } : Math.random;
+  const order = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const deco = order.map(() => ({r: Math.round((rnd() - .5) * 10), mt: Math.round(rnd() * 14)}));
+  const byIdx = {}; order.forEach((i, pos) => { byIdx[i] = deco[pos]; });
+  return {key, order, deco: byIdx};
+}
 function giftLabel(p) { return p > 0 ? "+" + p + " 🪙" : "😢 0"; }
 function drawGift(r, fresh) {
   TAB = "games"; setNav(true);
   const opened = r.opened;
+  const key = ME.uid + ":" + new Date().toDateString();
+  if (!opened) GIFT_ORDER = giftOrder(r.boxes, key, null);                              // har kirganda yangicha
+  else if (!GIFT_ORDER || GIFT_ORDER.key !== key) GIFT_ORDER = giftOrder(r.boxes, key, r.layout.join("") + r.box);  // ochilgan kun: bir xil tartib
   let boxes = "";
-  for (let i = 0; i < r.boxes; i++) {
-    if (!opened) boxes += `<button class="gbox" data-i="${i}">🎁</button>`;
-    else if (i === r.box) boxes += `<button class="gbox mine ${r.prize ? "" : "zero"}" disabled>${r.prize ? "🎉" : "🙈"}<small>${giftLabel(r.layout[i])}</small></button>`;
-    else boxes += `<button class="gbox dim" disabled>🎁<small>${giftLabel(r.layout[i])}</small></button>`;
+  for (const i of GIFT_ORDER.order) {
+    const d = GIFT_ORDER.deco[i], st = `style="--r:${d.r}deg;margin-top:${d.mt}px"`;
+    if (!opened) boxes += `<button class="gbox" data-i="${i}" ${st}>🎁</button>`;
+    else if (i === r.box) boxes += `<button class="gbox mine ${r.prize ? "" : "zero"}" ${st} disabled>${r.prize ? "🎉" : "🙈"}<small>${giftLabel(r.layout[i])}</small></button>`;
+    else boxes += `<button class="gbox dim" ${st} disabled>🎁<small>${giftLabel(r.layout[i])}</small></button>`;
   }
   let msg = `<p class="muted center" style="position:relative">Bitta quti tanlang. Ichida 10, 5 yoki 2 tanga bo'lishi mumkin... yoki bo'sh bo'lishi ham!</p>`;
   if (opened) msg = r.prize
